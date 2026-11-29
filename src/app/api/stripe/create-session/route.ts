@@ -188,7 +188,9 @@ function isWebProduct(p: unknown): p is '63days' | '30days' {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
-    const { subscriber_id, fbp, fbc, ttp, ttclid, utm: utmBody, product: productRaw, event_id } = body
+    const { subscriber_id, fbp, fbc, ttp, ttclid, utm: utmBody, product: productRaw, event_id, mc_id } = body
+    // ManyChat contact id από link DM (μόνο αριθμοί) → tag «αγόρασε» στο webhook
+    const mcId = typeof mc_id === 'string' && /^\d{3,20}$/.test(mc_id) ? mc_id : ''
     const utm = normalizeUTM(utmBody)
     const site = process.env.NEXT_PUBLIC_SITE_URL || ''
 
@@ -316,6 +318,7 @@ export async function POST(req: NextRequest) {
         ],
         metadata: {
           ...webSessionMetadata(product, utm),
+          ...(mcId ? { mc_subscriber_id: mcId } : {}),
           fbp: clipMeta(fbp || ''),
           fbc: clipMeta(fbc || ''),
           client_ip_address: clipMeta(clientIp),

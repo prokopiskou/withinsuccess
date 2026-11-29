@@ -1,4 +1,4 @@
-import { getStoredUTMs, getStoredTtclid } from './utmCapture'
+import { getStoredUTMs, getStoredTtclid, getStoredMcId } from './utmCapture'
 
 export type CheckoutProduct = '63days' | '30days' | 'seminar_live' | 'seminar_online'
 
@@ -51,6 +51,7 @@ export async function startCheckout(
         fbc: getFbc(),
         ttp: readCookie('_ttp'),
         ttclid: getStoredTtclid(),
+        mc_id: getStoredMcId(),
         event_id: eventId,
       }),
     })

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { firstNameVocative } from '@/lib/nameFixer'
 import type Stripe from 'stripe'
 import crypto from 'crypto'
-import { supabaseAdmin, setManyChatField } from '@/lib/manychat-utils'
+import { supabaseAdmin, setManyChatField, addManyChatTag } from '@/lib/manychat-utils'
 import { getStripeClient } from '@/lib/stripeClient'
 import { sendTikTokEvent } from '@/lib/tiktokEvents'
 import { SEMINAR } from '@/lib/seminar'
@@ -54,6 +54,10 @@ const CONFIG_SEMINAR_ONLINE: ProductConfig = {
   name: 'Ανοιχτή Συζήτηση · Online',
   mailerLiteGroup: process.env.MAILERLITE_GROUP_SEMINAR_ONLINE || '201385806670071499',
   syncManyChat: false,
+}
+
+function isThirtyDaysProduct(p: ProductConfig): boolean {
+  return p === CONFIG_30DAYS
 }
 
 function isSeminarConfig(p: ProductConfig): boolean {
@@ -514,6 +518,16 @@ export async function POST(req: NextRequest) {
       
       if (product.manyChatField) {
         await setManyChatField(subscriberId, product.manyChatField, 'yes')
+      }
+    }
+
+    // 2b. Αγορά που ήρθε από DM του ManyChat (?mc=ID) → tag, ώστε να σταματήσουν τα μηνύματα πώλησης
+    const mcSubscriber = meta.mc_subscriber_id
+    if (mcSubscriber && /^\d{3,20}$/.test(mcSubscriber)) {
+      const tag = isThirtyDaysProduct(product) ? (process.env.MANYCHAT_TAG_30DAYS || 'bought_30days') : null
+      if (tag) {
+        const ok = await addManyChatTag(mcSubscriber, tag)
+        console.log(`[ManyChat] tag ${tag} → ${mcSubscriber}: ${ok ? 'OK' : 'ΑΠΕΤΥΧΕ'}`)
       }
     }
 

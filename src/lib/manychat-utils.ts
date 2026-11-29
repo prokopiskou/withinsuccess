@@ -82,6 +82,33 @@ export async function setManyChatField(subscriberId: string, fieldId: number, va
   }
 }
 
+/**
+ * Βάζει tag σε contact του ManyChat. Το tag πρέπει να υπάρχει ήδη στο ManyChat
+ * (Settings → Tags), με ακριβώς το ίδιο όνομα.
+ */
+export async function addManyChatTag(subscriberId: string, tagName: string): Promise<boolean> {
+  const numericId = parseInt(subscriberId)
+  if (isNaN(numericId) || numericId === 0) return false
+  try {
+    const res = await fetch('https://api.manychat.com/fb/subscriber/addTagByName', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${process.env.MANYCHAT_API_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ subscriber_id: numericId, tag_name: tagName })
+    })
+    if (!res.ok) {
+      console.error(`ManyChat addTag error (${res.status}):`, await res.text())
+      return false
+    }
+    return true
+  } catch (err) {
+    console.error('ManyChat addTag failed:', err)
+    return false
+  }
+}
+
 // ===================================================================
 // NAME VALIDATION & VOCATIVE
 // ===================================================================

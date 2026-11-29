@@ -38,6 +38,16 @@ export function captureUTMs(): UTMData {
     }
   }
 
+  // ManyChat contact id (link από DM: ?mc={{contact id}}) → για tag «αγόρασε» μετά την πληρωμή
+  const mc = params.get('mc')
+  if (mc && /^\d{3,20}$/.test(mc)) {
+    try {
+      localStorage.setItem('ws_mc', JSON.stringify({ id: mc, at: Date.now() }))
+    } catch {
+      // ignore
+    }
+  }
+
   for (const key of UTM_KEYS) {
     const value = params.get(key)
     if (value) {
@@ -86,6 +96,24 @@ export function getStoredTtclid(): string {
   if (fromUrl) return fromUrl
   try {
     return localStorage.getItem('ws_ttclid') || ''
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * ManyChat contact id: από το URL ή από το localStorage (ισχύει 14 μέρες).
+ */
+export function getStoredMcId(): string {
+  if (typeof window === 'undefined') return ''
+  const fromUrl = new URLSearchParams(window.location.search).get('mc')
+  if (fromUrl && /^\d{3,20}$/.test(fromUrl)) return fromUrl
+  try {
+    const raw = localStorage.getItem('ws_mc')
+    if (!raw) return ''
+    const { id, at } = JSON.parse(raw) as { id?: string; at?: number }
+    if (!id || !at || Date.now() - at > 14 * 24 * 3600 * 1000) return ''
+    return /^\d{3,20}$/.test(id) ? id : ''
   } catch {
     return ''
   }
