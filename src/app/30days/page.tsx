@@ -229,7 +229,7 @@ export default function ThirtyDays() {
             <ThirtyDaysCtaLabel />
           </button>
           <SecurePayment dark />
-          <p className="text-sm text-gray-300 mt-6 leading-relaxed">{offer.price}€ εφάπαξ{offer.promo ? ` μέχρι ${THIRTY_DAYS_PROMO.endsLabel}` : ''}. Όχι για το περιεχόμενο.<br />Για να πεις «το εννοώ αυτή τη φορά.»</p>
+          <p className="text-sm text-gray-300 mt-6 leading-relaxed">{offer.price}€ εφάπαξ{offer.promo ? ` μέχρι ${offer.endsLabel}` : ''}. Όχι για το περιεχόμενο.<br />Για να πεις «το εννοώ αυτή τη φορά.»</p>
           </>)}
           <p className="text-xs text-gray-500 mt-4">Για οποιαδήποτε απορία: hello@withinsuccess.gr</p>
         </div>

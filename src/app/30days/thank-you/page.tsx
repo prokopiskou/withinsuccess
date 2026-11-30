@@ -8,6 +8,8 @@ import { useState } from 'react'
 export default function ThankYouPage() {
   // Αγορά μέσα στην προσφορά → κοινή έναρξη 1/12
   const [cohort] = useState(() => isThirtyDaysPromo())
+  // Μετά την έναρξη (1/12 10:00) δεν ισχύει πια το «έρχεται εκείνο το πρωί»
+  const [started] = useState(() => Date.now() >= Date.parse('2026-12-01T10:00:00+02:00'))
   useEffect(() => {
     // Read session_id from URL directly (avoids useSearchParams Suspense requirement)
     const params = new URLSearchParams(window.location.search)
@@ -29,7 +31,9 @@ export default function ThankYouPage() {
         </h1>
         <p className="text-gray-500 text-lg mb-4">
           {cohort
-            ? 'Η θέση σου κλείστηκε. Ξεκινάμε όλοι μαζί την Τρίτη 1/12: το πρώτο email έρχεται εκείνο το πρωί.'
+            ? started
+              ? 'Η θέση σου κλείστηκε. Το πρόγραμμα ξεκίνησε σήμερα, Τρίτη 1/12: το πρώτο email έρχεται στο inbox σου.'
+              : 'Η θέση σου κλείστηκε. Ξεκινάμε όλοι μαζί την Τρίτη 1/12: το πρώτο email έρχεται εκείνο το πρωί.'
             : 'Σε λίγα λεπτά θα λάβεις email με όλες τις οδηγίες για να ξεκινήσεις το 30-Day Program.'}
         </p>
         <p className="text-gray-400 text-sm mb-12">

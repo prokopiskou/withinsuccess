@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { THIRTY_DAYS_PRICE, THIRTY_DAYS_PROMO, isThirtyDaysPromo } from '@/lib/thirtyDays'
+import { THIRTY_DAYS_PRICE, THIRTY_DAYS_PROMO, isThirtyDaysPromo, thirtyDaysPhase } from '@/lib/thirtyDays'
 
 /** Τιμή 30 ημερών όπως ισχύει τώρα. Ανοίγει/κλείνει την προσφορά μόνο του, χωρίς refresh. */
 export function useThirtyDaysOffer() {
@@ -12,12 +12,16 @@ export function useThirtyDaysOffer() {
     return () => clearInterval(t)
   }, [])
   const promo = isThirtyDaysPromo(now)
+  // Τρέχουσα φάση της μέτρησης: ως 30/11 23:59 και, μόλις μηδενίσει, η τελευταία ως 1/12 23:59
+  const phase = thirtyDaysPhase(now)
   return {
     promo,
     price: promo ? THIRTY_DAYS_PROMO.price : THIRTY_DAYS_PRICE,
     regular: THIRTY_DAYS_PRICE,
+    barLabel: phase.barLabel,
+    endsLabel: phase.endsLabel,
     // Η αντίστροφη μέτρηση δείχνεται μόνο στον browser (όχι στο SSR)
-    msLeft: mounted && promo ? THIRTY_DAYS_PROMO.endsAt - now : null,
+    msLeft: mounted && promo ? phase.endsAt - now : null,
   }
 }
 
@@ -33,16 +37,16 @@ function fmt(ms: number) {
 
 /** Λεπτή μπάρα στην κορυφή όσο τρέχει η προσφορά */
 export function ThirtyDaysPromoBar() {
-  const { promo, msLeft } = useThirtyDaysOffer()
+  const { promo, msLeft, barLabel, endsLabel } = useThirtyDaysOffer()
   if (!promo) return null
   return (
     <div className="bg-black text-white text-center text-xs md:text-sm px-4 py-2.5 tracking-wide">
-      <span className="font-semibold" style={{ color: '#C9A96E' }}>{THIRTY_DAYS_PROMO.label.toUpperCase()}</span>
+      <span className="font-semibold" style={{ color: '#C9A96E' }}>{barLabel}</span>
       <span className="mx-2 text-gray-500">·</span>
       <span>{THIRTY_DAYS_PROMO.price}€ αντί {THIRTY_DAYS_PRICE}€</span>
       <span className="mx-2 text-gray-500">·</span>
       <span className="text-gray-300">
-        {msLeft !== null ? <>λήγει σε <span className="tabular-nums text-white">{fmt(msLeft)}</span></> : <>έως {THIRTY_DAYS_PROMO.endsLabel}</>}
+        {msLeft !== null ? <>λήγει σε <span className="tabular-nums text-white">{fmt(msLeft)}</span></> : <>έως {endsLabel}</>}
       </span>
     </div>
   )
