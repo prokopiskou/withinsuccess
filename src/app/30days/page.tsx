@@ -9,7 +9,7 @@ import UTMCapture from '@/components/UTMCapture';
 import Footer from "@/components/Footer";
 import ThirtyDaysWaitlist, { useThirtyDaysClosed } from '@/components/ThirtyDaysWaitlist';
 import { isThirtyDaysClosed, thirtyDaysPrice, THIRTY_DAYS_PROMO, THIRTY_DAYS_PRICE } from '@/lib/thirtyDays';
-import { useThirtyDaysOffer, ThirtyDaysPromoBar, ThirtyDaysCtaLabel } from '@/components/ThirtyDaysOffer';
+import { useThirtyDaysOffer, ThirtyDaysPromoBar, ThirtyDaysCtaLabel, SecurePayment } from '@/components/ThirtyDaysOffer';
 
 const testimonialOrder = [5, 1, 2, 3, 4];
 
@@ -83,6 +83,7 @@ export default function ThirtyDays() {
         <button type="button" onClick={handleCheckout} className="inline-block bg-black text-white px-10 py-4 rounded-full text-base font-medium hover:bg-gray-800 transition-colors cursor-pointer border-0">
           <ThirtyDaysCtaLabel />
         </button>
+        <SecurePayment />
         <p className="text-sm text-gray-500 mt-4">{offer.promo ? THIRTY_DAYS_PROMO.cohortLabel : 'Άμεση πρόσβαση'} · Εφάπαξ πληρωμή, χωρίς συνδρομή</p>
         </>)}
       </section>
@@ -227,6 +228,7 @@ export default function ThirtyDays() {
           <button type="button" onClick={handleCheckout} className="inline-block bg-white text-black px-10 py-4 rounded-full text-base font-medium hover:bg-gray-100 transition-colors cursor-pointer border-0">
             <ThirtyDaysCtaLabel />
           </button>
+          <SecurePayment dark />
           <p className="text-sm text-gray-300 mt-6 leading-relaxed">{offer.price}€ εφάπαξ{offer.promo ? ` μέχρι ${THIRTY_DAYS_PROMO.endsLabel}` : ''}. Όχι για το περιεχόμενο.<br />Για να πεις «το εννοώ αυτή τη φορά.»</p>
           </>)}
           <p className="text-xs text-gray-500 mt-4">Για οποιαδήποτε απορία: hello@withinsuccess.gr</p>

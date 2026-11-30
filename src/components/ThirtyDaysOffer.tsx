@@ -75,3 +75,16 @@ export function ThirtyDaysCtaLabel() {
   if (!promo) return <>Ξεκίνα τώρα {regular}€ →</>
   return <>Ξεκίνα τώρα <s className="opacity-50 mx-1">{regular}€</s> {price}€ →</>
 }
+
+/** «🔒 Ασφαλής πληρωμή μέσω Stripe» κάτω από το κουμπί πληρωμής */
+export function SecurePayment({ dark = false }: { dark?: boolean }) {
+  return (
+    <p className={`mt-3 flex items-center justify-center gap-1.5 text-xs ${dark ? 'text-gray-400' : 'text-gray-500'}`}>
+      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="4" y="11" width="16" height="10" rx="2" />
+        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+      </svg>
+      Ασφαλής πληρωμή μέσω Stripe
+    </p>
+  )
+}
