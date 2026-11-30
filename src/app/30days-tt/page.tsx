@@ -216,7 +216,7 @@ export default function ThirtyDaysTT() {
           <button type="button" onClick={handleCheckout} className="inline-block bg-white text-black px-10 py-4 rounded-full text-base font-medium hover:bg-gray-100 transition-colors cursor-pointer border-0">
             <ThirtyDaysCtaLabel />
           </button>
-          <p className="text-sm text-gray-300 mt-6 leading-relaxed">{offer.price}€{offer.promo ? ` μέχρι ${THIRTY_DAYS_PROMO.endsLabel}` : ''}. Όχι για το περιεχόμενο.<br />Για να πεις «το εννοώ αυτή τη φορά.»</p>
+          <p className="text-sm text-gray-300 mt-6 leading-relaxed">{offer.price}€ εφάπαξ{offer.promo ? ` μέχρι ${THIRTY_DAYS_PROMO.endsLabel}` : ''}. Όχι για το περιεχόμενο.<br />Για να πεις «το εννοώ αυτή τη φορά.»</p>
           </>)}
         </div>
       </section>
