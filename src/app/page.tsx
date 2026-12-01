@@ -6,7 +6,6 @@ import SiteNav from "@/components/SiteNav";
 import { LazyVideo } from "@/components/LazyVideo";
 import MetaPixel from "@/components/MetaPixel";
 import UTMCapture from '@/components/UTMCapture';
-import { ThirtyDaysHomeBanner } from '@/components/ThirtyDaysOffer';
 
 const SEMINAR1 = "https://videos.withinsuccess.gr/seminar1_compressed.mp4";
 const SEMINAR2 = "https://videos.withinsuccess.gr/seminar2_compressed.mp4";
@@ -101,7 +100,7 @@ export default function Home() {
         }) }}
       />
 
-      <SiteNav ctaHref="/assessment" ctaLabel="Ξεκίνα εδώ →" banner={<ThirtyDaysHomeBanner />} />
+      <SiteNav ctaHref="/assessment" ctaLabel="Ξεκίνα εδώ →" />
 
       {/* HERO */}
       <section className="pt-32 pb-16 px-6 max-w-6xl mx-auto">
@@ -114,11 +113,8 @@ export default function Home() {
               Δεν έχεις χαθεί. Απλώς κανείς δεν σου είπε ποτέ ότι η ιστορία που λες στον εαυτό σου μπορεί να αλλάξει.
             </p>
             <div className="flex flex-col gap-2">
-              <a href="/30days" className="self-start text-[#0D0D0D] px-8 py-4 rounded-full text-sm font-medium hover:opacity-90 transition-opacity" style={{backgroundColor: GOLD}}>
-                Ξεκίνησε τη Μεταμόρφωση 30 Ημερών την 1/12 →
-              </a>
-              <a href="https://calendly.com/withinsuccess1/withinsuccess?a1=%CE%91%CF%84%CE%BF%CE%BC%CE%B9%CE%BA%CE%AD%CF%82%20%CF%83%CF%85%CE%BD%CE%B5%CE%B4%CF%81%CE%AF%CE%B5%CF%82" target="_blank" rel="noopener noreferrer" className="self-start text-sm text-gray-500 underline underline-offset-4 hover:text-black transition-colors">
-                ή κλείσε δωρεάν συνεδρία ενημέρωσης
+              <a href="https://calendly.com/withinsuccess1/withinsuccess?a1=%CE%91%CF%84%CE%BF%CE%BC%CE%B9%CE%BA%CE%AD%CF%82%20%CF%83%CF%85%CE%BD%CE%B5%CE%B4%CF%81%CE%AF%CE%B5%CF%82" target="_blank" rel="noopener noreferrer" className="self-start text-[#0D0D0D] px-8 py-4 rounded-full text-sm font-medium hover:opacity-90 transition-opacity" style={{backgroundColor: GOLD}}>
+                Κλείσε δωρεάν συνεδρία ενημέρωσης →
               </a>
             </div>
             <div className="flex gap-8 pt-4 border-t border-gray-100">

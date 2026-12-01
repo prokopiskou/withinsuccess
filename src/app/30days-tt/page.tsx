@@ -16,7 +16,7 @@ import UTMCapture from '@/components/UTMCapture';
 import Footer from "@/components/Footer";
 import ThirtyDaysWaitlist, { useThirtyDaysClosed } from '@/components/ThirtyDaysWaitlist';
 import { isThirtyDaysClosed, thirtyDaysPrice, THIRTY_DAYS_PROMO, THIRTY_DAYS_PRICE } from '@/lib/thirtyDays';
-import { useThirtyDaysOffer, ThirtyDaysPromoBar, ThirtyDaysCtaLabel, SecurePayment } from '@/components/ThirtyDaysOffer';
+import { useThirtyDaysOffer, ThirtyDaysCtaLabel, SecurePayment } from '@/components/ThirtyDaysOffer';
 
 const testimonialOrder = [5, 1, 2, 3, 4];
 
@@ -44,7 +44,6 @@ export default function ThirtyDaysTT() {
 
   return (
     <main className="min-h-screen bg-white font-sans">
-      <ThirtyDaysPromoBar />
       <UTMCapture />
       <script
         type="application/ld+json"
@@ -64,7 +63,7 @@ export default function ThirtyDaysTT() {
               "@type": "Offer",
               price: String(thirtyDaysPrice()),
               priceCurrency: "EUR",
-              availability: "https://schema.org/InStock",
+              availability: isThirtyDaysClosed() ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
             },
             url: "https://withinsuccess.gr/30days",
           }),

@@ -6,7 +6,7 @@ import { THIRTY_DAYS_CLOSES_AT, isThirtyDaysClosed } from '@/lib/thirtyDays'
 
 /** true μετά το κλείσιμο. Αλλάζει μόνο του τη στιγμή του κλεισίματος, χωρίς refresh. */
 export function useThirtyDaysClosed(): boolean {
-  const [closed, setClosed] = useState(false)
+  const [closed, setClosed] = useState(() => isThirtyDaysClosed())
   useEffect(() => {
     if (isThirtyDaysClosed()) { setClosed(true); return }
     if (THIRTY_DAYS_CLOSES_AT === null) return
@@ -56,12 +56,12 @@ export default function ThirtyDaysWaitlist({ dark = false, source = '30days' }: 
         Οι θέσεις για αυτόν τον κύκλο έκλεισαν.
       </p>
       <p className={`mb-6 leading-relaxed ${sub}`}>
-        Ο επόμενος κύκλος ανοίγει σύντομα. Άφησε το email σου και θα είσαι από τους πρώτους που θα το μάθουν.
+        Αν θέλεις να μπεις στον επόμενο, άφησε το email σου. Θα μπεις στη λίστα αναμονής και θα το μάθεις πριν από όλους.
       </p>
 
       {state === 'done' ? (
         <p className={`text-base font-medium ${title}`}>
-          Είσαι στη λίστα. Θα σου γράψω πρώτα σε εσένα.
+          Είσαι στη λίστα αναμονής. Θα σου γράψω μόλις ανοίξει ο επόμενος κύκλος.
         </p>
       ) : (
         <form onSubmit={submit} className="flex flex-col sm:flex-row gap-3">
@@ -84,7 +84,7 @@ export default function ThirtyDaysWaitlist({ dark = false, source = '30days' }: 
               dark ? 'bg-white text-black hover:bg-gray-100' : 'bg-black text-white hover:bg-gray-800'
             }`}
           >
-            {state === 'loading' ? 'Μια στιγμή…' : 'Θέλω θέση →'}
+            {state === 'loading' ? 'Μια στιγμή…' : 'Μπες στη λίστα →'}
           </button>
         </form>
       )}
