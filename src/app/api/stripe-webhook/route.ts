@@ -258,7 +258,7 @@ async function fetchOxygenPdf(baseUrl: string, key: string, invoiceId: string): 
   return null
 }
 
-async function createOxygenInvoice(customerName: string, customerEmail: string, amount: number, productName: string, quantity = 1, paidWithPaypal = false): Promise<boolean> {
+async function createOxygenInvoice(customerName: string, customerEmail: string, amount: number, productName: string, quantity = 1, paidWithPaypal = false, sendEmail = true): Promise<boolean> {
   const OXYGEN_API_KEY = process.env.OXYGEN_API_KEY
   if (!OXYGEN_API_KEY) {
     console.warn('[Oxygen] OXYGEN_API_KEY λείπει — δεν εκδόθηκε παραστατικό')
@@ -344,7 +344,9 @@ async function createOxygenInvoice(customerName: string, customerEmail: string, 
     const inv = invoice?.data || invoice
     console.log(`[Oxygen] ΑΠΥ ${inv?.number ?? ''} created (${inv?.id}) · myDATA mark: ${inv?.mydata?.mark ?? 'pending'}`)
 
-    if (customerEmail && inv?.id) {
+    if (!sendEmail) {
+      console.log(`[Oxygen] ΑΠΥ ${inv?.number ?? ''}: συνδρομή, δεν στέλνεται email απόδειξης`)
+    } else if (customerEmail && inv?.id) {
       await sendReceiptEmail({
         to: customerEmail,
         number: inv?.number ? `${inv?.numbering_sequence ?? ''} ${inv.number}`.trim() : '',
@@ -370,12 +372,14 @@ async function issuePurchaseReceipt(p: {
   quantity: number
   paypal: boolean
   externalRef: string
+  /** false = κόβεται η απόδειξη αλλά ΔΕΝ στέλνεται email στον πελάτη */
+  sendEmail?: boolean
 }): Promise<boolean> {
   if (receiptsProvider() === 'mydata') {
     console.log(`[Receipts] myDATA · ${p.externalRef}`)
     return issueStripeReceipt(p)
   }
-  const ok = await createOxygenInvoice(p.customerName, p.customerEmail, p.amountCents, p.product, p.quantity, p.paypal)
+  const ok = await createOxygenInvoice(p.customerName, p.customerEmail, p.amountCents, p.product, p.quantity, p.paypal, p.sendEmail !== false)
   // Παράλληλη δοκιμή στο dev myDATA (μόνο με MYDATA_SHADOW=1) — δεν επηρεάζει ποτέ την αγορά
   if (mydataShadow()) await issueStripeReceipt({ ...p, shadow: true }).catch(err => console.warn('[myDATA shadow]', err))
   return ok
@@ -564,6 +568,8 @@ export async function POST(req: NextRequest) {
         : 1,
       paypal: paidWithPaypal,
       externalRef: `stripe_cs_${session.id}`,
+      // Συνδρομές (π.χ. συνεδρίες): η απόδειξη κόβεται κανονικά, αλλά δεν στέλνεται email στον πελάτη
+      sendEmail: session.mode !== 'subscription',
     })
 
     return NextResponse.json({ 
@@ -653,6 +659,8 @@ export async function POST(req: NextRequest) {
       quantity: 1,
       paypal: invoicePaypal,
       externalRef: `stripe_in_${invId}`,
+      // Χρεώσεις συνδρομής: η απόδειξη κόβεται κανονικά, αλλά δεν στέλνεται email στον πελάτη
+      sendEmail: false,
     })
     if (issued) {
       try {

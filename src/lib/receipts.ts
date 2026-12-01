@@ -55,6 +55,8 @@ export async function issueStripeReceipt(p: {
   paypal?: boolean
   externalRef: string
   shadow?: boolean
+  /** false = κόβεται η απόδειξη αλλά ΔΕΝ στέλνεται email στον πελάτη (π.χ. συνδρομές) */
+  sendEmail?: boolean
 }): Promise<boolean> {
   const c = mydataConfig()
   try {
@@ -86,7 +88,7 @@ export async function issueStripeReceipt(p: {
     const tag = p.shadow ? '[myDATA shadow]' : '[myDATA]'
     if (doc.status === 'sent') {
       console.log(`${tag} ΑΠΥ ${doc.series} ${doc.aa} · MARK ${doc.mark}`)
-      if (!p.shadow) await emailReceipt(doc)
+      if (!p.shadow && p.sendEmail !== false) await emailReceipt(doc)
     } else {
       console.error(`${tag} ΑΠΥ ${doc.series} ${doc.aa} ΔΕΝ διαβιβάστηκε: ${doc.error} — ξαναστείλ' την από το Ταμείο`)
     }
