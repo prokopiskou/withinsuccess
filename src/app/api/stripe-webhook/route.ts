@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { firstNameVocative } from '@/lib/nameFixer'
+import { buyerFirstNameVocative } from '@/lib/nameFixer'
 import type Stripe from 'stripe'
 import crypto from 'crypto'
 import { supabaseAdmin, setManyChatField, addManyChatTag } from '@/lib/manychat-utils'
@@ -135,13 +135,13 @@ async function getProductConfig(
 // Το AI κάνει μόνο καθαρισμό (τόνοι/κεφαλαία/greeklish), όχι γραμματική.
 // "ΑΛΕΞΑΝΔΡΟΣ ΝΙΚΟΛΑΟΥ" → "Αλέξανδρε", "ΘΩΜΑΗ" → "Θωμαή"
 // ============================================================
-async function fixName(rawName: string): Promise<string> {
-  if (!rawName || !rawName.trim()) return ''
+async function fixName(rawName: string, email: string): Promise<string> {
   try {
-    return await firstNameVocative(rawName)
+    // Κάρτα + email: το email υπερισχύει· αν δεν είναι σίγουρο → '' (κενό όνομα)
+    return await buyerFirstNameVocative(rawName, email)
   } catch (err) {
     console.error('fixName failed:', err)
-    return rawName.trim().split(/\s+/)[0]
+    return ''
   }
 }
 
@@ -402,10 +402,8 @@ async function addToMailerLite(email: string, firstName: string, lastName: strin
       },
       body: JSON.stringify({
         email,
-        fields: {
-          name: firstName,
-          last_name: lastName
-        },
+        // Κενό όνομα (δεν ήταν σίγουρο) → δεν στέλνουμε το πεδίο, ώστε τα emails να δείχνουν το default
+        fields: firstName ? { name: firstName, last_name: lastName } : { last_name: lastName },
         groups: [groupId],
         status: 'active',
         // Αγοραστής που είχε κάνει παλιότερα unsubscribe: χωρίς αυτό μένει unsubscribed
@@ -537,7 +535,7 @@ export async function POST(req: NextRequest) {
 
     // 3. Fix name to vocative case + add to MailerLite (correct group)
     if (email) {
-      const fixedFirstName = await fixName(rawFullName)
+      const fixedFirstName = await fixName(rawFullName, email)
       const nameParts = rawFullName.trim().split(/\s+/)
       const lastName = nameParts.slice(1).join(' ') || ''
       
