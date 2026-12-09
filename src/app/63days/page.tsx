@@ -4,8 +4,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useViewPricing, useScrollDepth } from '@/lib/hooks/useAnalyticsHooks'
 import UTMCapture from '@/components/UTMCapture'
-import ClosedProgramCTA from '@/components/ClosedProgramCTA'
-import ClosedBanner from '@/components/ClosedBanner'
+import { SixtyThreeCTA, SixtyThreeBar } from '@/components/SixtyThreeOffer'
 
 const GOLD = '#C9A96E'
 
@@ -88,7 +87,7 @@ function PageContent() {
 
   if (loading) return (
     <>
-      <ClosedBanner />
+      <SixtyThreeBar />
       <div className="min-h-screen bg-white flex items-center justify-center">
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
       <div style={{ width: 40, height: 40, border: '2px solid #000', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin .8s linear infinite' }} />
@@ -98,7 +97,7 @@ function PageContent() {
 
   return (
     <>
-      <ClosedBanner />
+      <SixtyThreeBar />
     <main className="min-h-screen bg-white text-black font-sans">
       <UTMCapture />
       <style>{`html { scroll-behavior: smooth; }`}</style>
@@ -159,7 +158,7 @@ function PageContent() {
 
         <div className="inline-block bg-gray-50 rounded-2xl px-8 py-6">
           <p className="text-xs tracking-widest text-gray-400 uppercase mb-2">Έναρξη</p>
-          <p className="text-2xl font-semibold mb-3" style={{ fontFamily: 'Georgia, serif' }}>12 Μαΐου</p>
+          <p className="text-2xl font-semibold mb-3" style={{ fontFamily: 'Georgia, serif' }}>4 Ιανουαρίου</p>
           <p className="text-xs text-gray-500">Μετά δεν υπάρχει δυνατότητα εισόδου</p>
         </div>
 
@@ -484,13 +483,13 @@ function PageContent() {
           <SectionLabel>Η απόφαση</SectionLabel>
           <h2 className="text-4xl md:text-5xl font-semibold mb-10" style={{ fontFamily: 'Georgia, serif' }}>Η στιγμή είναι τώρα.</h2>
           <div className="text-gray-700 leading-relaxed space-y-3 mb-12">
-            <p>Το πρόγραμμα ξεκινάει στις 12 Μαΐου.</p>
+            <p>Το πρόγραμμα ξεκινάει στις 4 Ιανουαρίου.</p>
             <p>Από εκεί και πέρα δεν υπάρχει δυνατότητα συμμετοχής.</p>
             <p>Οι θέσεις είναι περιορισμένες.</p>
             <p className="text-lg font-semibold pt-4" style={{ fontFamily: 'Georgia, serif' }}>Η αναβολή είναι η πρώτη σκέψη που πρέπει να νικήσεις.</p>
           </div>
           <div id="waitlist">
-            <ClosedProgramCTA source="63days" />
+            <SixtyThreeCTA source="63days" />
           </div>
         </div>
       </section>
@@ -527,7 +526,7 @@ function PageContent() {
       <section className="py-20 px-6 bg-gray-50">
         <div className="max-w-xl mx-auto text-center">
           <h2 className="text-3xl font-semibold mb-10" style={{ fontFamily: 'Georgia, serif' }}>Κατοχύρωση θέσης</h2>
-          <ClosedProgramCTA source="63days" />
+          <SixtyThreeCTA source="63days" />
           <p className="text-xs text-gray-400 mt-10">
             Για οποιαδήποτε απορία μη διστάσεις να επικοινωνήσεις μαζί μας στο hello@withinsuccess.gr
           </p>

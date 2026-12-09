@@ -2,8 +2,7 @@
 
 import { Suspense, useEffect, useState, type RefObject } from 'react'
 import { useSearchParams } from 'next/navigation'
-import ClosedProgramCTA from '@/components/ClosedProgramCTA'
-import ClosedBanner from '@/components/ClosedBanner'
+import { SixtyThreeCTA, SixtyThreeBar } from '@/components/SixtyThreeOffer'
 import { useViewPricing } from '@/lib/hooks/useAnalyticsHooks'
 
 const GOLD = '#C9A96E'
@@ -73,7 +72,7 @@ function PageContent() {
         if (data.personalized) {
           if (data.headline) setHeadline(data.headline)
           if (data.subheadline) setSubheadline(data.subheadline)
-          if (data.bullets?.length) setBullets([...data.bullets, 'Ξεκινάς 12 Μαΐου'])
+          if (data.bullets?.length) setBullets([...data.bullets, 'Ξεκινάς 4 Ιανουαρίου'])
         }
       } catch {}
       setLoading(false)
@@ -83,7 +82,7 @@ function PageContent() {
 
   if (loading) return (
     <>
-      <ClosedBanner />
+      <SixtyThreeBar />
       <div className="min-h-screen bg-white flex items-center justify-center">
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
       <div style={{ width: 40, height: 40, border: '2px solid #000', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin .8s linear infinite' }} />
@@ -93,7 +92,7 @@ function PageContent() {
 
   return (
     <>
-      <ClosedBanner />
+      <SixtyThreeBar />
     <main className="min-h-screen bg-white text-black font-sans">
       <script
         dangerouslySetInnerHTML={{
@@ -304,7 +303,7 @@ function PageContent() {
       </section>
 
       {/* CTA ΚΕΝΤΡΙΚΟ */}
-      <section ref={pricingRef as RefObject<HTMLElement>} className="py-16 px-6 bg-white">
+      <section id="apofasi" ref={pricingRef as RefObject<HTMLElement>} className="py-16 px-6 bg-white scroll-mt-8">
         <div className="max-w-xl mx-auto text-center">
           <h2 className="text-3xl md:text-4xl font-semibold mb-6" style={{ fontFamily: 'Georgia, serif' }}>
             Η απόφαση
@@ -313,7 +312,7 @@ function PageContent() {
             Η αναβολή είναι η πρώτη σκέψη που πρέπει να νικήσεις.
           </p>
           <div id="waitlist">
-            <ClosedProgramCTA source="63days-foteini" />
+            <SixtyThreeCTA source="63days-foteini" />
           </div>
         </div>
       </section>
@@ -361,7 +360,7 @@ function PageContent() {
           <p className="text-sm text-gray-400 mb-10 leading-relaxed">
             Αν όχι, αποθήκευσε αυτή τη σελίδα. Θα επιστρέψεις όταν έρθει η ώρα.
           </p>
-          <ClosedProgramCTA source="63days-foteini" />
+          <SixtyThreeCTA source="63days-foteini" />
         </div>
       </section>
 

@@ -4,6 +4,7 @@ import { supabaseAdmin, setManyChatField } from '@/lib/manychat-utils'
 import { getStripeClient } from '@/lib/stripeClient'
 import { sendTikTokEvent } from '@/lib/tiktokEvents'
 import { isThirtyDaysClosed, isThirtyDaysPromo, thirtyDaysPrice, THIRTY_DAYS_PROMO } from '@/lib/thirtyDays'
+import { isSixtyThreeClosed, sixtyThreePrice, SIXTY_THREE_PRODUCT_ID } from '@/lib/sixtyThree'
 
 const THIRTY_DAYS_PRODUCT_ID = 'prod_Rxeqpm5IWwBxef'
 import { SEMINAR, SEMINAR_TICKETS, isSeminarTicket, isSeminarSalesClosed } from '@/lib/seminar'
@@ -84,16 +85,6 @@ async function sendMetaInitiateCheckout(params: {
   }
 }
 
-/**
- * Παίρνει το τρέχον price ID βάσει ημερομηνίας.
- * Αν δεν έχεις πολλαπλά price IDs, απλά επιστρέφει το βασικό.
- */
-function getCurrentPriceId(): string {
-  // Αν έχεις διαφορετικά Stripe Price IDs για 69€, 89€, 109€, 
-  // βάλε τη logic εδώ. Αλλιώς, χρησιμοποιείται το βασικό.
-  return process.env.STRIPE_PRICE_ID!
-}
-
 function getPriceIdForWebProduct(product: '63days' | '30days'): string {
   if (product === '63days') {
     const id = process.env.STRIPE_PRICE_ID
@@ -105,14 +96,16 @@ function getPriceIdForWebProduct(product: '63days' | '30days'): string {
 }
 
 function getCurrentAmount(): number {
-  const now = new Date()
-  const greece = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Athens' }))
-  const month = greece.getMonth() + 1
-  const day = greece.getDate()
+  // Κλιμακωτή τιμή 63 Μέρες: ορίζεται στο src/lib/sixtyThree.ts
+  return sixtyThreePrice()
+}
 
-  if (month === 4 && day <= 27) return 69
-  if ((month === 4 && day > 27) || (month === 5 && day <= 4)) return 89
-  return 109
+/** Line item για 63 Μέρες: ίδιο Stripe Product (για το webhook), τιμή από την κλίμακα. */
+function sixtyThreeLineItem() {
+  return {
+    price_data: { currency: 'eur', product: SIXTY_THREE_PRODUCT_ID, unit_amount: sixtyThreePrice() * 100 },
+    quantity: 1,
+  }
 }
 
 type UTMInput = {
@@ -301,6 +294,10 @@ export async function POST(req: NextRequest) {
       if (product === '30days' && isThirtyDaysClosed()) {
         return NextResponse.json({ error: 'closed', closed: true }, { status: 410 })
       }
+      // Οι εγγραφές του 63 Μέρες έκλεισαν → καμία νέα πληρωμή
+      if (product === '63days' && isSixtyThreeClosed()) {
+        return NextResponse.json({ error: 'closed', closed: true }, { status: 410 })
+      }
       const priceId = getPriceIdForWebProduct(product)
       const successPath =
         product === '63days' ? '/63days/thank-you' : '/30days/thank-you'
@@ -312,9 +309,11 @@ export async function POST(req: NextRequest) {
         // Black Friday: ίδιο Stripe Product (για αναγνώριση στο webhook), άλλη τιμή.
         // Η απόφαση για την τιμή παίρνεται ΜΟΝΟ εδώ, στον server.
         line_items: [
-          product === '30days' && isThirtyDaysPromo()
-            ? { price_data: { currency: 'eur', product: THIRTY_DAYS_PRODUCT_ID, unit_amount: THIRTY_DAYS_PROMO.price * 100 }, quantity: 1 }
-            : { price: priceId, quantity: 1 },
+          product === '63days'
+            ? sixtyThreeLineItem()
+            : product === '30days' && isThirtyDaysPromo()
+              ? { price_data: { currency: 'eur', product: THIRTY_DAYS_PRODUCT_ID, unit_amount: THIRTY_DAYS_PROMO.price * 100 }, quantity: 1 }
+              : { price: priceId, quantity: 1 },
         ],
         metadata: {
           ...webSessionMetadata(product, utm),
@@ -381,6 +380,10 @@ export async function POST(req: NextRequest) {
 
     const manychatProduct = '63days' as const
 
+    if (isSixtyThreeClosed()) {
+      return NextResponse.json({ error: 'closed', closed: true }, { status: 410 })
+    }
+
     // Πάρε το email αν υπάρχει ήδη στο Supabase (για pre-fill στο Stripe)
     const { data: conversation } = await supabaseAdmin
       .from('manychat_conversations')
@@ -394,10 +397,7 @@ export async function POST(req: NextRequest) {
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       payment_method_types: ['card'],
-      line_items: [{
-        price: getCurrentPriceId(),
-        quantity: 1
-      }],
+      line_items: [sixtyThreeLineItem()],
       customer_email: existingEmail || undefined, // Pre-fill αν έχουμε
       metadata: {
         subscriber_id: clipMeta(String(subscriber_id)),

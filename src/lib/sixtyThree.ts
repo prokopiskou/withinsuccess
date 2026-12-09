@@ -1,0 +1,43 @@
+// ============================================================
+// 63 Μέρες Ζωής: κύκλος με έναρξη 4/1/2027
+// Η τιμή ανεβαίνει ΜΟΝΗ της στις ημερομηνίες παρακάτω.
+// Ο server (create-session) αποφασίζει τι χρεώνεται· η σελίδα απλώς το δείχνει.
+// Για νέο κύκλο: άλλαξε START_LABEL, TIERS και CLOSES_AT.
+// ============================================================
+
+export const SIXTY_THREE_PRODUCT_ID = 'prod_UKYraSNGQgor0D'
+
+export const SIXTY_THREE_START_LABEL = '4 Ιανουαρίου'
+export const SIXTY_THREE_START_SHORT = 'Δευτέρα 4/1'
+
+export const SIXTY_THREE_TIERS = [
+  { price: 69, endsAt: Date.parse('2026-12-14T23:59:59+02:00'), endsLabel: 'Δευτέρα 14/12' },
+  { price: 89, endsAt: Date.parse('2026-12-21T23:59:59+02:00'), endsLabel: 'Δευτέρα 21/12' },
+  { price: 109, endsAt: Date.parse('2026-12-31T23:59:59+02:00'), endsLabel: 'Πέμπτη 31/12' },
+  { price: 129, endsAt: Date.parse('2027-01-03T23:59:59+02:00'), endsLabel: 'Κυριακή 3/1' },
+] as const
+
+// Μετά από αυτή τη στιγμή: κανένα κουμπί πληρωμής, μόνο waitlist.
+export const SIXTY_THREE_CLOSES_AT = SIXTY_THREE_TIERS[SIXTY_THREE_TIERS.length - 1].endsAt
+
+export function isSixtyThreeClosed(now: number = Date.now()): boolean {
+  return now > SIXTY_THREE_CLOSES_AT
+}
+
+export function sixtyThreeTierIndex(now: number = Date.now()): number {
+  const i = SIXTY_THREE_TIERS.findIndex((t) => now <= t.endsAt)
+  return i === -1 ? SIXTY_THREE_TIERS.length - 1 : i
+}
+
+export function sixtyThreeTier(now: number = Date.now()) {
+  return SIXTY_THREE_TIERS[sixtyThreeTierIndex(now)]
+}
+
+/** Η επόμενη τιμή (null αν είμαστε στο τελευταίο σκαλί). */
+export function sixtyThreeNextTier(now: number = Date.now()) {
+  return SIXTY_THREE_TIERS[sixtyThreeTierIndex(now) + 1] ?? null
+}
+
+export function sixtyThreePrice(now: number = Date.now()): number {
+  return sixtyThreeTier(now).price
+}

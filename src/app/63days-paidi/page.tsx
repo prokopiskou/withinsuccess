@@ -3,8 +3,7 @@
 import { Suspense, useEffect, useState, type RefObject } from 'react'
 import { useSearchParams } from 'next/navigation'
 import UTMCapture from '@/components/UTMCapture'
-import ClosedProgramCTA from '@/components/ClosedProgramCTA'
-import ClosedBanner from '@/components/ClosedBanner'
+import { SixtyThreeCTA, SixtyThreeBar } from '@/components/SixtyThreeOffer'
 import { useViewPricing } from '@/lib/hooks/useAnalyticsHooks'
 
 const GOLD = '#C9A96E'
@@ -86,7 +85,7 @@ function PageContent() {
 
   if (loading) return (
     <>
-      <ClosedBanner />
+      <SixtyThreeBar />
       <div className="min-h-screen bg-white flex items-center justify-center">
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
       <div style={{ width: 40, height: 40, border: '2px solid #000', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin .8s linear infinite' }} />
@@ -96,7 +95,7 @@ function PageContent() {
 
   return (
     <>
-      <ClosedBanner />
+      <SixtyThreeBar />
     <main className="min-h-screen bg-white text-black font-sans">
       <UTMCapture />
       <style>{`html { scroll-behavior: smooth; }`}</style>
@@ -128,7 +127,7 @@ function PageContent() {
 
         <div className="inline-block bg-gray-50 rounded-2xl px-8 py-6 mb-8">
           <p className="text-xs tracking-widest text-gray-400 uppercase mb-2">Έναρξη</p>
-          <p className="text-2xl font-semibold mb-3" style={{ fontFamily: 'Georgia, serif' }}>12 Μαΐου</p>
+          <p className="text-2xl font-semibold mb-3" style={{ fontFamily: 'Georgia, serif' }}>4 Ιανουαρίου</p>
           <p className="text-xs text-gray-500">Μετά δεν υπάρχει δυνατότητα εισόδου</p>
         </div>
 
@@ -482,7 +481,7 @@ function PageContent() {
             <p className="text-lg font-semibold pt-2" style={{ fontFamily: 'Georgia, serif' }}>Και να ξεκινήσεις τη δική σου.</p>
           </div>
           <div id="waitlist">
-            <ClosedProgramCTA source="63days-paidi" />
+            <SixtyThreeCTA source="63days-paidi" />
           </div>
         </div>
       </section>
@@ -522,7 +521,7 @@ function PageContent() {
             Έμαθες λάθος.
           </p>
           <p className="text-gray-600 mb-12">Δεν είσαι λάθος.</p>
-          <ClosedProgramCTA source="63days-paidi" />
+          <SixtyThreeCTA source="63days-paidi" />
           <p className="text-xs text-gray-400 mt-10">
             Για οποιαδήποτε απορία μη διστάσεις να επικοινωνήσεις μαζί μας στο hello@withinsuccess.gr
           </p>

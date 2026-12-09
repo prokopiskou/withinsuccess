@@ -61,7 +61,7 @@ export default function ThankYouPage() {
               <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold flex-shrink-0 text-[#0D0D0D]" style={{ backgroundColor: GOLD }}>2</div>
               <div>
                 <p className="text-gray-700 text-sm leading-relaxed">
-                  <span className="font-semibold">Σύνδεσμος για το Viber channel</span> θα έρθει στο email στις 12 Μαΐου.
+                  <span className="font-semibold">Σύνδεσμος για το Viber channel</span> θα έρθει στο email στις 4 Ιανουαρίου.
                 </p>
               </div>
             </div>
@@ -69,7 +69,7 @@ export default function ThankYouPage() {
               <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold flex-shrink-0 text-[#0D0D0D]" style={{ backgroundColor: GOLD }}>3</div>
               <div>
                 <p className="text-gray-700 text-sm leading-relaxed">
-                  <span className="font-semibold">Κυριακή 12 Μαΐου</span> ξεκινάμε. Λαμβάνεις το πρώτο Playbook και την πρώτη καθοδήγηση.
+                  <span className="font-semibold">Δευτέρα 4 Ιανουαρίου</span> ξεκινάμε. Λαμβάνεις το πρώτο Playbook και την πρώτη καθοδήγηση.
                 </p>
               </div>
             </div>
