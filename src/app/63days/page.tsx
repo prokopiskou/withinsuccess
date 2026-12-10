@@ -129,7 +129,7 @@ function PageContent() {
               {[
                 'Ξέρεις τι πρέπει να κάνεις κάθε μέρα',
                 'Ξέρεις γιατί το κάνεις',
-                'Δεν έχεις χώρο να κρυφτείς από τον εαυτό σου'
+                'Βλέπεις κάθε μέρα την απόδειξη ότι αλλάζεις'
               ].map((item, i) => (
                 <div key={i} className="flex items-start gap-3">
                   <svg className="w-4 h-4 flex-shrink-0 mt-1" viewBox="0 0 20 20" fill="none">
