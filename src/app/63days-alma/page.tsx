@@ -230,7 +230,7 @@ function PageContent() {
                 { title: 'Τους κανόνες της εβδομάδας', desc: 'Καθαρή δομή → καθαρό μυαλό.' },
                 { title: '7 μικρές πράξεις', desc: '1 πράξη/μέρα (1–2 λεπτά).' },
                 { title: 'Αναστοχασμό', desc: '3 ερωτήσεις που χτίζουν συνειδητότητα.' },
-                { title: 'Αυτοαξιολόγηση', desc: 'Βλέπεις τι κράτησες και τι συνεχίζεις.' },
+                { title: 'Αυτοαξιολόγηση', desc: 'Βλέπεις τι κράτησες, τι σου ξέφυγε και πώς συνεχίζεις.' },
               ].map((item, i) => (
                 <div key={i} className="flex items-start gap-4">
                   <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold flex-shrink-0 mt-0.5 text-[#0D0D0D]" style={{ backgroundColor: GOLD }}>{i+1}</div>
