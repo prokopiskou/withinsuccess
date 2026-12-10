@@ -120,7 +120,7 @@ function PageContent() {
 
         <div className="inline-block bg-gray-50 rounded-2xl px-8 py-6 mb-8">
           <p className="text-xs tracking-widest text-gray-400 uppercase mb-2">Έναρξη</p>
-          <p className="text-2xl font-semibold mb-3" style={{ fontFamily: 'Georgia, serif' }}>11 Ιανουαρίου</p>
+          <p className="text-2xl font-semibold mb-3" style={{ fontFamily: 'Georgia, serif' }}>Δευτέρα 11/1</p>
           <p className="text-xs text-gray-500">Μετά δεν υπάρχει δυνατότητα εισόδου</p>
         </div>
 

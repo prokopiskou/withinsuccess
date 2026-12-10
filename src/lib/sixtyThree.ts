@@ -14,7 +14,7 @@ export const SIXTY_THREE_TIERS = [
   { price: 69, endsAt: Date.parse('2026-12-14T23:59:59+02:00'), endsLabel: 'Δευτέρα 14/12' },
   { price: 89, endsAt: Date.parse('2026-12-23T23:59:59+02:00'), endsLabel: 'Τετάρτη 23/12' },
   { price: 109, endsAt: Date.parse('2026-12-31T23:59:59+02:00'), endsLabel: 'Πέμπτη 31/12' },
-  { price: 129, endsAt: Date.parse('2027-01-10T23:59:59+02:00'), endsLabel: 'Κυριακή 10/1' },
+  { price: 129, endsAt: Date.parse('2027-01-11T23:59:59+02:00'), endsLabel: 'Δευτέρα 11/1' },
 ] as const
 
 // Μετά από αυτή τη στιγμή: κανένα κουμπί πληρωμής, μόνο waitlist.
