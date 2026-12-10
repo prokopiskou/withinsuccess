@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/manychat-utils'
-import { firstNameVocative } from '@/lib/nameFixer'
+import { normalizeFirstName, everydayName } from '@/lib/nameFixer'
 import { greekVocative } from '@/lib/greekName'
 
 export const dynamic = 'force-dynamic'
@@ -126,10 +126,12 @@ John Smith → NONE`,
 
 async function cleanName(raw: string) {
   try {
-    const v = await firstNameVocative(raw)
-    if (isGreekName(v)) return v
-    const g = await greeklishFirstName(raw)
-    return g ? greekVocative(g) : ''
+    // Ονομαστική → καθημερινό (Νικόλαος → Νίκος) → κλητική (Νίκο)
+    const n = await normalizeFirstName(raw)
+    const g = isGreekName(n) ? n : await greeklishFirstName(raw)
+    if (!g) return ''
+    const v = greekVocative(everydayName(g))
+    return isGreekName(v) ? v : ''
   } catch {
     return ''
   }
@@ -207,7 +209,7 @@ export async function GET(req: Request) {
       }).catch((e) => ({ ok: false, status: 0, text: async () => String(e) }) as Response)
       ai_status = r.ok ? 'ok' : `error ${r.status}: ${(await r.text()).slice(0, 200)}`
     }
-    const name_test = { kwstas: await cleanName('kwstas'), Konstantina: await cleanName('Konstantina Papadaki'), Dimitris: await cleanName('Lagoudakis Dimitris'), John: await cleanName('John Smith') }
+    const name_test = { kwstas: await cleanName('kwstas'), Konstantina: await cleanName('Konstantina Papadaki'), Dimitris: await cleanName('Lagoudakis Dimitris'), John: await cleanName('John Smith'), Nikolaos: await cleanName('Nikolaos Papadopoulos'), Georgios: await cleanName('ΓΕΩΡΓΙΟΣ') }
     return NextResponse.json({ ok: true, calendly_user: me.resource.name, event_filter: EVENT_NAME, ai_status, name_test, upcoming: out })
   }
 

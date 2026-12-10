@@ -120,6 +120,11 @@ const EVERYDAY: Record<string, string> = {
   'παρασκευασ': 'Πάρης',
 }
 
+/** Επίσημο → καθημερινό (Νικόλαος → Νίκος). Αν δεν υπάρχει στη λίστα, μένει όπως είναι. */
+export function everydayName(nominative: string): string {
+  return EVERYDAY[greekKey(nominative)] || nominative
+}
+
 const G2L: Record<string, string> = {
   α: 'a', β: 'v', γ: 'g', δ: 'd', ε: 'e', ζ: 'z', η: 'i', θ: 'th', ι: 'i', κ: 'k', λ: 'l', μ: 'm', ν: 'n',
   ξ: 'x', ο: 'o', π: 'p', ρ: 'r', σ: 's', ς: 's', τ: 't', υ: 'i', φ: 'f', χ: 'ch', ψ: 'ps', ω: 'o',
