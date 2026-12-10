@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/manychat-utils'
+import { firstNameVocative } from '@/lib/nameFixer'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,12 +11,12 @@ export const dynamic = 'force-dynamic'
  * sms_reminders πριν σταλεί, άρα κάθε SMS φεύγει μία φορά.
  *
  * Env: CALENDLY_TOKEN, BULKGATE_APP_ID, BULKGATE_APP_TOKEN
- * Προαιρετικά: CALENDLY_EVENT_NAME (default «Ενημερωτική»), SMS_SENDER (default WSuccess)
+ * Προαιρετικά: CALENDLY_EVENT_NAME (default «Ενημερωτική»), SMS_SENDER (default Prokopis)
  */
 
 const CAL = 'https://api.calendly.com'
 const EVENT_NAME = (process.env.CALENDLY_EVENT_NAME || 'Ενημερωτική').toLowerCase()
-const SENDER = process.env.SMS_SENDER || 'WSuccess'
+const SENDER = process.env.SMS_SENDER || 'Prokopis'
 const LEAD_MIN = 120 // στέλνουμε όταν απέχει ≤ 2 ώρες
 const MIN_MIN = 15 // αν κλείστηκε τελευταία στιγμή (< 15'), δεν στέλνουμε
 
@@ -79,14 +80,71 @@ async function sendSms(number: string, text: string) {
   return body
 }
 
-export async function GET() {
-  if (!process.env.CALENDLY_TOKEN || !process.env.BULKGATE_APP_ID || !process.env.BULKGATE_APP_TOKEN) {
-    return NextResponse.json({ ok: false, error: 'missing env' }, { status: 500 })
+async function cleanName(raw: string) {
+  try {
+    const v = await firstNameVocative(raw)
+    return /^[\p{Script=Greek}]{2,20}$/u.test(v) ? v : ''
+  } catch {
+    return ''
+  }
+}
+
+const mask = (p: string | null) => (p ? `***${p.slice(-3)}` : null)
+
+export async function GET(req: Request) {
+  const missing = ['CALENDLY_TOKEN', 'BULKGATE_APP_ID', 'BULKGATE_APP_TOKEN'].filter((k) => !process.env[k])
+  if (missing.length) {
+    return NextResponse.json({ ok: false, error: 'missing env', missing }, { status: 500 })
   }
 
+  const params = new URL(req.url).searchParams
   const now = Date.now()
+
+  // ?test=1 → στέλνει ένα δείγμα SMS ΜΟΝΟ στο SMS_TEST_NUMBER (όνομα «kwstas», ώρα σε 2 ώρες).
+  if (params.get('test')) {
+    const to = normalizePhone(process.env.SMS_TEST_NUMBER)
+    if (!to) return NextResponse.json({ ok: false, error: 'SMS_TEST_NUMBER λείπει' }, { status: 400 })
+    const name = await cleanName(params.get('name') || 'kwstas')
+    const text = smsText(name, athensTime(new Date(now + LEAD_MIN * 60_000).toISOString()))
+    try {
+      const r = await sendSms(to, text)
+      return NextResponse.json({ ok: true, to: mask(to), sender: SENDER, text, chars: text.length, bulkgate: r?.data ?? r })
+    } catch (e) {
+      return NextResponse.json({ ok: false, text, error: e instanceof Error ? e.message : String(e) }, { status: 500 })
+    }
+  }
+
   const me = await cal('/users/me')
   const userUri: string = me.resource.uri
+
+  // ?check=1 → δεν στέλνει τίποτα. Δείχνει τις Ενημερωτικές των επόμενων 14 ημερών,
+  // αν βρέθηκε κινητό και ποιο SMS θα έφευγε (κινητά κρυμμένα).
+  if (params.get('check')) {
+    const q = new URLSearchParams({
+      user: userUri,
+      status: 'active',
+      min_start_time: new Date(now).toISOString(),
+      max_start_time: new Date(now + 14 * 86_400_000).toISOString(),
+      count: '100',
+      sort: 'start_time:asc',
+    })
+    const all = (await cal(`/scheduled_events?${q}`)).collection as { uri: string; name: string; start_time: string }[]
+    const out = []
+    for (const ev of all) {
+      const match = ev.name.toLowerCase().includes(EVENT_NAME)
+      if (!match) {
+        out.push({ event: ev.name, start: ev.start_time, matches: false })
+        continue
+      }
+      const invs = (await cal(`${ev.uri}/invitees?status=active&count=100`)).collection
+      for (const inv of invs) {
+        const phone = findPhone(inv)
+        const text = smsText(await cleanName(String(inv.name || '')), athensTime(ev.start_time))
+        out.push({ event: ev.name, start: ev.start_time, matches: true, phone: mask(phone), text })
+      }
+    }
+    return NextResponse.json({ ok: true, calendly_user: me.resource.name, event_filter: EVENT_NAME, upcoming: out })
+  }
 
   const qs = new URLSearchParams({
     user: userUri,
@@ -133,7 +191,9 @@ export async function GET() {
         continue
       }
 
-      const first = (inv.first_name || String(inv.name || '').split(' ')[0] || '').trim()
+      // Ίδιος καθαρισμός με τα emails: greeklish/κεφαλαία/τόνοι → Κώστα (κλητική).
+      // Αν δεν βγει καθαρό ελληνικό όνομα, φεύγει χωρίς όνομα.
+      const first = await cleanName(String(inv.name || inv.first_name || ''))
       const text = smsText(first, athensTime(ev.start_time))
 
       try {
