@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/manychat-utils'
 import { firstNameVocative } from '@/lib/nameFixer'
+import { greekVocative } from '@/lib/greekName'
 
 export const dynamic = 'force-dynamic'
 
@@ -83,10 +84,52 @@ async function sendSms(number: string, text: string) {
   return body
 }
 
+const isGreekName = (s: string) => /^[\p{Script=Greek}]{2,20}$/u.test(s)
+
+// Greeklish → ελληνικά (ονομαστική). Μόνο για ελληνικά ονόματα γραμμένα με λατινικά.
+async function greeklishFirstName(raw: string): Promise<string> {
+  if (!process.env.ANTHROPIC_API_KEY) return ''
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': process.env.ANTHROPIC_API_KEY,
+      'anthropic-version': '2023-06-01',
+    },
+    body: JSON.stringify({
+      model: 'claude-haiku-4-5-20251001',
+      max_tokens: 20,
+      messages: [{
+        role: 'user',
+        content: `Όνομα από φόρμα κράτησης: "${raw}"
+
+Βρες το ΜΙΚΡΟ όνομα. Αν είναι ελληνικό όνομα γραμμένο με λατινικά, γράψ' το με ελληνικά, σε ονομαστική, με σωστό τόνο, πρώτο γράμμα κεφαλαίο.
+Αν δεν είναι ελληνικό όνομα ή δεν είσαι σίγουρος, γράψε NONE.
+Μόνο μία λέξη, χωρίς εξήγηση.
+
+Konstantina Papadaki → Κωνσταντίνα
+Lagoudakis Dimitris → Δημήτρης
+petros → Πέτρος
+Giorgos K. → Γιώργος
+Eleni → Ελένη
+John Smith → NONE`,
+      }],
+    }),
+  }).catch(() => null)
+  if (!r || !r.ok) return ''
+  const out = ((await r.json()).content?.[0]?.text || '').trim()
+  if (!isGreekName(out)) return ''
+  // Λογικός έλεγχος: παρόμοιο μήκος με κάποια λέξη που έγραψε.
+  const ok = raw.split(/\s+/).some((w) => Math.abs(w.replace(/[^a-z]/gi, '').length - out.length) <= 3)
+  return ok ? out : ''
+}
+
 async function cleanName(raw: string) {
   try {
     const v = await firstNameVocative(raw)
-    return /^[\p{Script=Greek}]{2,20}$/u.test(v) ? v : ''
+    if (isGreekName(v)) return v
+    const g = await greeklishFirstName(raw)
+    return g ? greekVocative(g) : ''
   } catch {
     return ''
   }
@@ -164,7 +207,7 @@ export async function GET(req: Request) {
       }).catch((e) => ({ ok: false, status: 0, text: async () => String(e) }) as Response)
       ai_status = r.ok ? 'ok' : `error ${r.status}: ${(await r.text()).slice(0, 200)}`
     }
-    const name_test = { kwstas: await cleanName('kwstas'), Konstantina: await cleanName('Konstantina') }
+    const name_test = { kwstas: await cleanName('kwstas'), Konstantina: await cleanName('Konstantina Papadaki'), Dimitris: await cleanName('Lagoudakis Dimitris'), John: await cleanName('John Smith') }
     return NextResponse.json({ ok: true, calendly_user: me.resource.name, event_filter: EVENT_NAME, ai_status, name_test, upcoming: out })
   }
 
