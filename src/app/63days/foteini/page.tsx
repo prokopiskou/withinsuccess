@@ -72,7 +72,7 @@ function PageContent() {
         if (data.personalized) {
           if (data.headline) setHeadline(data.headline)
           if (data.subheadline) setSubheadline(data.subheadline)
-          if (data.bullets?.length) setBullets([...data.bullets, 'Ξεκινάς 4 Ιανουαρίου'])
+          if (data.bullets?.length) setBullets([...data.bullets, 'Ξεκινάς 10 Ιανουαρίου'])
         }
       } catch {}
       setLoading(false)
