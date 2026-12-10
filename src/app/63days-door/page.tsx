@@ -279,7 +279,7 @@ function PageContent() {
           <div className="bg-gradient-to-b from-gray-50 to-white rounded-2xl p-10 md:p-12 border border-gray-100">
             <div className="text-gray-700 leading-loose space-y-3 text-center text-lg">
               <p>Φαντάσου να ξυπνάς με καθαρό μυαλό.</p>
-              <p>Να ξέρεις τι κάνεις κάθε μέρα – και γιατί.</p>
+              <p>Να ξέρεις τι κάνεις κάθε μέρα και γιατί.</p>
               <p>Να σταματήσει η υπερανάλυση.</p>
               <p>Να μπορείς να λες &ldquo;όχι&rdquo;.</p>
               <p>Να μη σε κυβερνά η γνώμη των άλλων.</p>
