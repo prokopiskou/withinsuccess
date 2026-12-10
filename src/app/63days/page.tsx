@@ -116,7 +116,7 @@ function PageContent() {
           <p>Αλλά γιατί δεν ξέρουν τι να κάνουν κάθε μέρα.</p>
         </div>
 
-        <div className="bg-gray-50 rounded-2xl p-8 mb-10 text-left max-w-xl mx-auto">
+        <div className="bg-gray-50 rounded-2xl p-8 mb-10 text-center max-w-xl mx-auto">
           <p className="text-gray-700 leading-relaxed">
             Το 63 Μέρες Ζωής είναι ένα σύστημα 9 εβδομάδων. Με μία μικρή πράξη τη μέρα, σε βάζει σε ρυθμό και αλλάζει τον τρόπο που σκέφτεσαι και λειτουργείς.
           </p>
