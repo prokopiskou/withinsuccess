@@ -44,11 +44,14 @@ function normalizePhone(raw?: string | null): string | null {
 }
 
 type QA = { question: string; answer: string }
-function findPhone(inv: { text_reminder_number?: string | null; questions_and_answers?: QA[] }) {
+type Ev = { uri: string; name: string; start_time: string; location?: { type?: string; location?: string | null } }
+// Phone call event: το κινητό του invitee είναι στο location της συνάντησης.
+function findPhone(inv: { text_reminder_number?: string | null; questions_and_answers?: QA[] }, ev?: Ev) {
+  const loc = ev?.location?.type === 'outbound_call' ? normalizePhone(ev.location.location) : null
   const qa = (inv.questions_and_answers || []).find((q) =>
     /κινητ|τηλ|phone|mobile/i.test(q.question),
   )
-  return normalizePhone(inv.text_reminder_number) || normalizePhone(qa?.answer)
+  return loc || normalizePhone(inv.text_reminder_number) || normalizePhone(qa?.answer)
 }
 
 function athensTime(iso: string) {
@@ -128,7 +131,7 @@ export async function GET(req: Request) {
       count: '100',
       sort: 'start_time:asc',
     })
-    const all = (await cal(`/scheduled_events?${q}`)).collection as { uri: string; name: string; start_time: string }[]
+    const all = (await cal(`/scheduled_events?${q}`)).collection as Ev[]
     const out = []
     for (const ev of all) {
       const match = ev.name.toLowerCase().includes(EVENT_NAME)
@@ -138,12 +141,31 @@ export async function GET(req: Request) {
       }
       const invs = (await cal(`${ev.uri}/invitees?status=active&count=100`)).collection
       for (const inv of invs) {
-        const phone = findPhone(inv)
+        const phone = findPhone(inv, ev)
         const text = smsText(await cleanName(String(inv.name || '')), athensTime(ev.start_time))
         out.push({ event: ev.name, start: ev.start_time, matches: true, phone: mask(phone), text })
       }
     }
-    return NextResponse.json({ ok: true, calendly_user: me.resource.name, event_filter: EVENT_NAME, upcoming: out })
+    // Διάγνωση AI ονομάτων: δοκιμάζει «kwstas» και την κλήση στο Anthropic.
+    let ai_status: string = process.env.ANTHROPIC_API_KEY ? 'key_present' : 'ANTHROPIC_API_KEY λείπει'
+    if (process.env.ANTHROPIC_API_KEY) {
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': process.env.ANTHROPIC_API_KEY,
+          'anthropic-version': '2023-06-01',
+        },
+        body: JSON.stringify({
+          model: 'claude-haiku-4-5-20251001',
+          max_tokens: 5,
+          messages: [{ role: 'user', content: 'ok' }],
+        }),
+      }).catch((e) => ({ ok: false, status: 0, text: async () => String(e) }) as Response)
+      ai_status = r.ok ? 'ok' : `error ${r.status}: ${(await r.text()).slice(0, 200)}`
+    }
+    const name_test = { kwstas: await cleanName('kwstas'), Konstantina: await cleanName('Konstantina') }
+    return NextResponse.json({ ok: true, calendly_user: me.resource.name, event_filter: EVENT_NAME, ai_status, name_test, upcoming: out })
   }
 
   const qs = new URLSearchParams({
@@ -153,11 +175,7 @@ export async function GET(req: Request) {
     max_start_time: new Date(now + LEAD_MIN * 60_000).toISOString(),
     count: '100',
   })
-  const events = (await cal(`/scheduled_events?${qs}`)).collection as {
-    uri: string
-    name: string
-    start_time: string
-  }[]
+  const events = (await cal(`/scheduled_events?${qs}`)).collection as Ev[]
 
   const results: Record<string, unknown>[] = []
 
@@ -165,7 +183,7 @@ export async function GET(req: Request) {
     const invitees = (await cal(`${ev.uri}/invitees?status=active&count=100`)).collection
 
     for (const inv of invitees) {
-      const phone = findPhone(inv)
+      const phone = findPhone(inv, ev)
 
       // Κλείδωμα: αν υπάρχει ήδη γραμμή για αυτόν τον invitee, το προσπερνάμε.
       const { data: locked, error: lockErr } = await supabaseAdmin
