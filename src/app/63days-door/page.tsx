@@ -128,7 +128,7 @@ function PageContent() {
       </section>
 
       {/* ΤΙ ΕΙΝΑΙ ΤΟ 63 ΜΕΡΕΣ ΖΩΗΣ */}
-      <section className="py-20 px-6 bg-gray-50">
+      <section id="pos-leitourgei" className="scroll-mt-8 py-20 px-6 bg-gray-50">
         <div className="max-w-3xl mx-auto">
           <SectionLabel>Τι είναι το 63 μέρες ζωής</SectionLabel>
           <div className="text-gray-700 leading-relaxed space-y-4 mb-12 text-center">

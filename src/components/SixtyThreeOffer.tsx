@@ -9,6 +9,8 @@ import {
   isSixtyThreeClosed,
   sixtyThreeTier,
   sixtyThreeNextTier,
+  sixtyThreeTierIndex,
+  SIXTY_THREE_TIERS,
   SIXTY_THREE_START_SHORT,
 } from '@/lib/sixtyThree'
 
@@ -87,25 +89,29 @@ export function SixtyThreeCTA({ source = '63days' }: { source?: string }) {
   )
 }
 
-/** Μπάρα στην κορυφή: τιμή + πότε ανεβαίνει. Μετά το κλείσιμο → «Πρόγραμμα κλειστό». */
+/** Μπάρα στην κορυφή: έναρξη + αντίστροφη μέτρηση, ΧΩΡΙΣ ποσό (η τιμή φαίνεται μόνο στην κάρτα αγοράς). */
 export function SixtyThreeBar() {
   const now = useNow()
   if (isSixtyThreeClosed(now)) return <ClosedBanner />
 
+  const idx = sixtyThreeTierIndex(now)
   const tier = sixtyThreeTier(now)
-  const next = sixtyThreeNextTier(now)
+  const last = idx === SIXTY_THREE_TIERS.length - 1
+  const label = last
+    ? 'Οι εγγραφές κλείνουν σε '
+    : idx === 0
+      ? 'Η αρχική τιμή λήγει σε '
+      : 'Η τιμή ανεβαίνει σε '
 
   return (
     <div className="w-full py-3 px-4 text-center" style={{ backgroundColor: '#1A1A1A', color: 'white' }}>
       <p className="text-xs sm:text-sm tracking-wide" suppressHydrationWarning>
         <span className="font-semibold">Έναρξη {SIXTY_THREE_START_SHORT}</span>
         <span className="text-gray-400 mx-2">·</span>
-        <span>{tier.price}€ έως {tier.endsLabel}</span>
+        <span className="text-gray-300">{label}{fmt(tier.endsAt - now)}</span>
         <span className="text-gray-400 mx-2">·</span>
-        <span className="text-gray-300">{next ? 'η τιμή ανεβαίνει σε ' : 'κλείνει σε '}{fmt(tier.endsAt - now)}</span>
-        <span className="text-gray-400 mx-2">·</span>
-        <a href="#apofasi" className="underline hover:opacity-80 transition-opacity" style={{ color: GOLD }}>
-          Κατοχύρωση ↓
+        <a href="#pos-leitourgei" className="underline hover:opacity-80 transition-opacity" style={{ color: GOLD }}>
+          Δες πώς λειτουργεί ↓
         </a>
       </p>
     </div>
