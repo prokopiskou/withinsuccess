@@ -362,6 +362,13 @@ async function createOxygenInvoice(customerName: string, customerEmail: string, 
 }
 
 // ============================================================
+// ΣΥΝΔΡΟΜΕΣ (συνεδρίες σε δόσεις): ΧΩΡΙΣ αυτόματη απόδειξη.
+// Οι αποδείξεις για τις συνεδρίες κόβονται χειροκίνητα.
+// Για να ξαναγίνουν αυτόματες: true.
+// ============================================================
+const AUTO_RECEIPTS_FOR_SUBSCRIPTIONS = false
+
+// ============================================================
 // ΑΠΟΔΕΙΞΗ ΑΓΟΡΑΣ — Oxygen ή απευθείας myDATA (διακόπτης RECEIPTS_PROVIDER, βλ. src/lib/receipts.ts)
 // ============================================================
 async function issuePurchaseReceipt(p: {
@@ -555,7 +562,9 @@ export async function POST(req: NextRequest) {
     } catch (err) {
       console.warn('[Oxygen] Δεν βρέθηκε τρόπος πληρωμής, χρησιμοποιείται κάρτα:', err)
     }
-    await issuePurchaseReceipt({
+    if (session.mode === 'subscription' && !AUTO_RECEIPTS_FOR_SUBSCRIPTIONS) {
+      console.log(`[Receipts] Συνδρομή (συνεδρίες) — χωρίς αυτόματη απόδειξη: ${session.id}`)
+    } else await issuePurchaseReceipt({
       customerName: rawFullName.trim(),
       customerEmail,
       amountCents: session.amount_total || 0,
@@ -606,6 +615,17 @@ export async function POST(req: NextRequest) {
     // Αν το Stripe ξαναστείλει το ίδιο event, δεν κόβουμε δεύτερη απόδειξη
     if (inv.metadata?.oxygen_receipt === 'issued') {
       return NextResponse.json({ received: true, processed: 'invoice_already_issued' })
+    }
+
+    // Χρεώσεις συνδρομών (συνεδρίες σε δόσεις): χωρίς αυτόματη απόδειξη
+    {
+      const subRef = inv.parent?.subscription_details?.subscription
+      const legacyRef = (eventInvoice as unknown as { subscription?: string | { id: string } | null }).subscription
+      const isSubscriptionInvoice = Boolean(subRef || legacyRef) || (inv.billing_reason || '').startsWith('subscription')
+      if (isSubscriptionInvoice && !AUTO_RECEIPTS_FOR_SUBSCRIPTIONS) {
+        console.log(`[Receipts] Χρέωση συνδρομής (συνεδρίες) — χωρίς αυτόματη απόδειξη: ${invId}`)
+        return NextResponse.json({ received: true, processed: 'invoice_subscription_no_receipt' })
+      }
     }
 
     // 1ο τιμολόγιο συνδρομής που ξεκίνησε από Checkout: η απόδειξη κόπηκε ήδη εκεί
