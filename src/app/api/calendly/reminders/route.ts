@@ -99,6 +99,7 @@ async function greeklishFirstName(raw: string): Promise<string> {
     body: JSON.stringify({
       model: 'claude-haiku-4-5-20251001',
       max_tokens: 20,
+      temperature: 0,
       messages: [{
         role: 'user',
         content: `Όνομα από φόρμα κράτησης: "${raw}"
@@ -111,6 +112,7 @@ Konstantina Papadaki → Κωνσταντίνα
 Lagoudakis Dimitris → Δημήτρης
 petros → Πέτρος
 Giorgos K. → Γιώργος
+Andreas → Ανδρέας
 Eleni → Ελένη
 John Smith → NONE`,
       }],
