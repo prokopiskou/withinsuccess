@@ -158,7 +158,7 @@ function PageContent() {
 
         <div className="inline-block bg-gray-50 rounded-2xl px-8 py-6">
           <p className="text-xs tracking-widest text-gray-400 uppercase mb-2">Έναρξη</p>
-          <p className="text-2xl font-semibold mb-3" style={{ fontFamily: 'Georgia, serif' }}>10 Ιανουαρίου</p>
+          <p className="text-2xl font-semibold mb-3" style={{ fontFamily: 'Georgia, serif' }}>11 Ιανουαρίου</p>
           <p className="text-xs text-gray-500">Μετά δεν υπάρχει δυνατότητα εισόδου</p>
         </div>
 
@@ -483,7 +483,7 @@ function PageContent() {
           <SectionLabel>Η απόφαση</SectionLabel>
           <h2 className="text-4xl md:text-5xl font-semibold mb-10" style={{ fontFamily: 'Georgia, serif' }}>Η στιγμή είναι τώρα.</h2>
           <div className="text-gray-700 leading-relaxed space-y-3 mb-12">
-            <p>Το πρόγραμμα ξεκινάει στις 10 Ιανουαρίου.</p>
+            <p>Το πρόγραμμα ξεκινάει στις 11 Ιανουαρίου.</p>
             <p>Από εκεί και πέρα δεν υπάρχει δυνατότητα συμμετοχής.</p>
             <p>Οι θέσεις είναι περιορισμένες.</p>
             <p className="text-lg font-semibold pt-4" style={{ fontFamily: 'Georgia, serif' }}>Η αναβολή είναι η πρώτη σκέψη που πρέπει να νικήσεις.</p>

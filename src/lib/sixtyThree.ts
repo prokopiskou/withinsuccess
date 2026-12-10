@@ -1,5 +1,5 @@
 // ============================================================
-// 63 Μέρες Ζωής: κύκλος με έναρξη 10/1/2027
+// 63 Μέρες Ζωής: κύκλος με έναρξη 11/1/2027
 // Η τιμή ανεβαίνει ΜΟΝΗ της στις ημερομηνίες παρακάτω.
 // Ο server (create-session) αποφασίζει τι χρεώνεται· η σελίδα απλώς το δείχνει.
 // Για νέο κύκλο: άλλαξε START_LABEL, TIERS και CLOSES_AT.
@@ -7,8 +7,8 @@
 
 export const SIXTY_THREE_PRODUCT_ID = 'prod_UKYraSNGQgor0D'
 
-export const SIXTY_THREE_START_LABEL = '10 Ιανουαρίου'
-export const SIXTY_THREE_START_SHORT = 'Κυριακή 10/1'
+export const SIXTY_THREE_START_LABEL = '11 Ιανουαρίου'
+export const SIXTY_THREE_START_SHORT = 'Δευτέρα 11/1'
 
 export const SIXTY_THREE_TIERS = [
   { price: 69, endsAt: Date.parse('2026-12-14T23:59:59+02:00'), endsLabel: 'Δευτέρα 14/12' },
