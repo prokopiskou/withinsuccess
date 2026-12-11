@@ -430,6 +430,16 @@ async function addToMailerLite(email: string, firstName: string, lastName: strin
 }
 
 // ============================================================
+// WASHIO — κοινός λογαριασμός Stripe
+// Οι συνδρομές πλυσιμάτων του Washio (Checkout mode=subscription) στέλνουν κι εδώ
+// checkout.session.completed / invoice.paid. Δεν είναι αγορές WithinSuccess → αγνοούνται
+// (όχι Meta/TikTok Purchase, όχι MailerLite, όχι απόδειξη). Πάντα 200 → καμία επανάληψη.
+// ============================================================
+function isWashioMeta(m?: Record<string, string> | Stripe.Metadata | null) {
+  return !!m && (m.app === 'washio' || m.kind === 'pack_sub')
+}
+
+// ============================================================
 // MAIN WEBHOOK HANDLER
 // ============================================================
 export async function POST(req: NextRequest) {
@@ -442,6 +452,12 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error('Stripe signature failed:', err)
     return NextResponse.json({ error: 'invalid signature' }, { status: 400 })
+  }
+
+  if ((event.type === 'checkout.session.completed' || event.type === 'checkout.session.expired')
+    && isWashioMeta((event.data.object as Stripe.Checkout.Session).metadata)) {
+    console.log(`[Washio] ${event.type} αγνοήθηκε: ${(event.data.object as Stripe.Checkout.Session).id}`)
+    return NextResponse.json({ received: true, processed: 'washio_ignored' })
   }
 
   // ===================================================================
@@ -608,6 +624,15 @@ export async function POST(req: NextRequest) {
       console.error('[Oxygen] Δεν διαβάστηκε το τιμολόγιο από το Stripe:', invId, err)
       // 500 → το Stripe θα ξαναστείλει το event
       return NextResponse.json({ error: 'invoice retrieve failed' }, { status: 500 })
+    }
+    // Χρέωση συνδρομής Washio → όχι δική μας.
+    {
+      const subMeta = (inv.parent?.subscription_details as { metadata?: Stripe.Metadata | null } | null | undefined)?.metadata
+      const lineMeta = inv.lines?.data?.[0]?.metadata
+      if (isWashioMeta(subMeta) || isWashioMeta(lineMeta) || isWashioMeta(inv.metadata)) {
+        console.log(`[Washio] invoice.paid αγνοήθηκε: ${invId}`)
+        return NextResponse.json({ received: true, processed: 'washio_ignored' })
+      }
     }
     if ((inv.amount_paid || 0) <= 0) {
       return NextResponse.json({ received: true, processed: 'invoice_skipped_zero' })
