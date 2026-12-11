@@ -233,23 +233,26 @@ export async function onPostback(m: MessagingEvent, myId: string) {
   const match = /^WD:([0-9a-f-]{36}):(LINK|FOLLOW)$/.exec(p)
   if (!match) return
 
+  // Ταχύτητα: έλεγχος διπλού event + thread + αυτοματισμός ΠΑΡΑΛΛΗΛΑ (μία κλήση για thread+automation).
+  const [dup, threadRes] = await Promise.all([
+    m.postback?.mid
+      ? supabaseAdmin.from('ig_events').insert({ type: 'postback', ref_id: m.postback.mid, ig_user_id: from, detail: p })
+      : Promise.resolve({ error: null }),
+    supabaseAdmin.from('ig_threads').select('*, ig_automations(*)').eq('id', match[1]).maybeSingle(),
+  ])
   // Το Meta μπορεί να ξαναστείλει το ίδιο event
-  if (m.postback?.mid) {
-    const { error } = await supabaseAdmin.from('ig_events').insert({ type: 'postback', ref_id: m.postback.mid, ig_user_id: from, detail: p })
-    if (error?.code === '23505') return
-  }
+  if ((dup as { error: { code?: string } | null }).error?.code === '23505') return
 
-  const { data } = await supabaseAdmin.from('ig_threads').select('*').eq('id', match[1]).maybeSingle()
-  const th = data as Thread | null
-  if (!th) return
-  const a = await getAutomation(th.automation_id)
+  const row = threadRes.data as (Thread & { ig_automations: IgAutomation | null }) | null
+  if (!row) return
+  const { ig_automations: a, ...th } = row
   if (!a) return
 
-  // Από εδώ και πέρα στέλνουμε στο messaging ID του (ανοιχτό παράθυρο 24 ωρών)
+  // Από εδώ και πέρα στέλνουμε στο messaging ID του (ανοιχτό παράθυρο 24 ωρών).
+  // Πρώτα το μήνυμα, η ενημέρωση της βάσης τρέχει παράλληλα.
   const patch: Record<string, unknown> = { ig_user_id: from }
   if (!th.tapped_at) patch.tapped_at = new Date().toISOString()
-  await updateThread(th.id, patch)
-  await deliverLink(a, { ...th, ig_user_id: from }, from)
+  await Promise.all([updateThread(th.id, patch), deliverLink(a, { ...(th as Thread), ig_user_id: from }, from)])
 }
 
 /** Καλείται κάθε λεπτό: στέλνει όσα follow-up έχουν «λήξει» */

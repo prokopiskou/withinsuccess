@@ -108,9 +108,14 @@ export function SixtyThreeBar() {
       <p className="text-xs sm:text-sm tracking-wide" suppressHydrationWarning>
         <span className="font-semibold">Έναρξη {SIXTY_THREE_START_SHORT}</span>
         <span className="text-gray-400 mx-2">·</span>
-        <span className="text-gray-300">{label}{fmt(tier.endsAt - now)}</span>
-        <span className="text-gray-400 mx-2">·</span>
-        <a href="#pos-leitourgei" className="underline hover:opacity-80 transition-opacity" style={{ color: GOLD }}>
+        <span className="text-gray-300 whitespace-nowrap">{label}{fmt(tier.endsAt - now)}</span>
+        {/* Desktop: στην ίδια γραμμή. Κινητό: σε δική του γραμμή από κάτω, ποτέ σπασμένο. */}
+        <span className="hidden sm:inline text-gray-400 mx-2">·</span>
+        <a
+          href="#pos-leitourgei"
+          className="block sm:inline mt-1.5 sm:mt-0 underline whitespace-nowrap hover:opacity-80 transition-opacity"
+          style={{ color: GOLD }}
+        >
           Δες πώς λειτουργεί ↓
         </a>
       </p>
