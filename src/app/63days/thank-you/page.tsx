@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { trackPurchase } from '@/lib/analytics'
+import { sixtyThreePrice } from '@/lib/sixtyThree'
 
 const GOLD = '#C9A96E'
 
@@ -14,7 +15,7 @@ export default function ThankYouPage() {
     trackPurchase({
       id: '63days-program',
       name: '63 Μέρες Ζωής',
-      price: 89
+      price: sixtyThreePrice()
     }, sessionId || undefined)
   }, [])
 

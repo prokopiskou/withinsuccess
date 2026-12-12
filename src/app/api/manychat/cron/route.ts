@@ -12,6 +12,7 @@ import {
   LANDING_PAGE_BASE
 } from '@/lib/manychat-utils'
 import { SYSTEM_PROMPT_63, SYSTEM_PROMPT_CONCIERGE } from '@/lib/prompts'
+import { sixtyThreePrice } from '@/lib/sixtyThree'
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })
 
@@ -26,14 +27,7 @@ const NAME_RESET_DAYS = 5
 // HELPERS
 // ===================================================================
 function getCurrentPrice(): string {
-  const now = new Date()
-  const greece = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Athens' }))
-  const day = greece.getDate()
-  const month = greece.getMonth() + 1
-
-  if (month === 4 && day <= 27) return '69'
-  if ((month === 4 && day > 27) || (month === 5 && day <= 4)) return '89'
-  return '109'
+  return String(sixtyThreePrice())
 }
 
 function getGreeting(): string {

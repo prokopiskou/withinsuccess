@@ -11,10 +11,10 @@ export const SIXTY_THREE_START_LABEL = '11 Ιανουαρίου'
 export const SIXTY_THREE_START_SHORT = 'Δευτέρα 11/1'
 
 export const SIXTY_THREE_TIERS = [
-  { price: 69, endsAt: Date.parse('2026-12-14T23:59:59+02:00'), endsLabel: 'Δευτέρα 14/12' },
-  { price: 89, endsAt: Date.parse('2026-12-23T23:59:59+02:00'), endsLabel: 'Τετάρτη 23/12' },
-  { price: 109, endsAt: Date.parse('2026-12-31T23:59:59+02:00'), endsLabel: 'Πέμπτη 31/12' },
-  { price: 129, endsAt: Date.parse('2027-01-11T23:59:59+02:00'), endsLabel: 'Δευτέρα 11/1' },
+  { price: 59, endsAt: Date.parse('2026-12-20T23:59:59+02:00'), endsLabel: 'Κυριακή 20/12' },
+  { price: 79, endsAt: Date.parse('2026-12-31T23:59:59+02:00'), endsLabel: 'Πέμπτη 31/12' },
+  { price: 99, endsAt: Date.parse('2027-01-06T23:59:59+02:00'), endsLabel: 'Τετάρτη 6/1' },
+  { price: 119, endsAt: Date.parse('2027-01-11T23:59:59+02:00'), endsLabel: 'Δευτέρα 11/1' },
 ] as const
 
 // Μετά από αυτή τη στιγμή: κανένα κουμπί πληρωμής, μόνο waitlist.
@@ -40,4 +40,9 @@ export function sixtyThreeNextTier(now: number = Date.now()) {
 
 export function sixtyThreePrice(now: number = Date.now()): number {
   return sixtyThreeTier(now).price
+}
+
+/** Οι τιμές σε κείμενο (για τα AI prompts): «59€ μέχρι Κυριακή 20/12, 79€ μέχρι ...» */
+export function sixtyThreeTiersText(): string {
+  return SIXTY_THREE_TIERS.map((t) => `${t.price}€ μέχρι ${t.endsLabel}`).join(', ')
 }
