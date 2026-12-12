@@ -148,7 +148,7 @@ function PageContent() {
           <SectionLabel>Τι είναι το 63 μέρες ζωής</SectionLabel>
           <div className="text-gray-700 leading-relaxed space-y-4 mb-12 text-center">
             <p className="text-2xl md:text-3xl font-semibold" style={{ fontFamily: 'Georgia, serif' }}>Ένα δομημένο σύστημα 9 εβδομάδων.</p>
-            <p className="text-lg text-gray-500">Με εβδομαδιαία καθοδήγηση και καθημερινή πράξη.</p>
+            <p className="text-lg text-gray-500">Με εβδομαδιαία καθοδήγηση<br />και καθημερινή πράξη.</p>
           </div>
 
           <div className="grid md:grid-cols-2 gap-6">
