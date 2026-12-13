@@ -6,6 +6,8 @@ import SiteNav from "@/components/SiteNav";
 import { LazyVideo } from "@/components/LazyVideo";
 import MetaPixel from "@/components/MetaPixel";
 import UTMCapture from '@/components/UTMCapture';
+import SixtyThreeHomeBanner from '@/components/SixtyThreeHomeBanner';
+import { isSixtyThreeClosed, SIXTY_THREE_START_SHORT } from '@/lib/sixtyThree';
 
 const SEMINAR1 = "https://videos.withinsuccess.gr/seminar1_compressed.mp4";
 const SEMINAR2 = "https://videos.withinsuccess.gr/seminar2_compressed.mp4";
@@ -100,10 +102,10 @@ export default function Home() {
         }) }}
       />
 
-      <SiteNav ctaHref="/assessment" ctaLabel="Ξεκίνα εδώ →" />
+      <SiteNav ctaHref="/assessment" ctaLabel="Ξεκίνα εδώ →" banner={<SixtyThreeHomeBanner />} />
 
       {/* HERO */}
-      <section className="pt-32 pb-16 px-6 max-w-6xl mx-auto">
+      <section className={`${isSixtyThreeClosed() ? "pt-32" : "pt-44"} pb-16 px-6 max-w-6xl mx-auto`}>
         <div className="grid md:grid-cols-2 gap-16 items-center">
           <div className="flex flex-col gap-8">
             <h1 className="text-4xl md:text-5xl font-semibold leading-tight tracking-tight" style={{fontFamily: 'Georgia, serif'}}>
@@ -112,10 +114,21 @@ export default function Home() {
             <p className="text-lg text-gray-500 leading-relaxed">
               Δεν έχεις χαθεί. Απλώς κανείς δεν σου είπε ποτέ ότι η ιστορία που λες στον εαυτό σου μπορεί να αλλάξει.
             </p>
-            <div className="flex flex-col gap-2">
-              <a href="https://calendly.com/withinsuccess1/withinsuccess?a1=%CE%91%CF%84%CE%BF%CE%BC%CE%B9%CE%BA%CE%AD%CF%82%20%CF%83%CF%85%CE%BD%CE%B5%CE%B4%CF%81%CE%AF%CE%B5%CF%82" target="_blank" rel="noopener noreferrer" className="self-start text-[#0D0D0D] px-8 py-4 rounded-full text-sm font-medium hover:opacity-90 transition-opacity" style={{backgroundColor: GOLD}}>
-                Κλείσε δωρεάν συνεδρία ενημέρωσης →
-              </a>
+            <div className="flex flex-col gap-3">
+              {isSixtyThreeClosed() ? (
+                <a href="https://calendly.com/withinsuccess1/withinsuccess?a1=%CE%91%CF%84%CE%BF%CE%BC%CE%B9%CE%BA%CE%AD%CF%82%20%CF%83%CF%85%CE%BD%CE%B5%CE%B4%CF%81%CE%AF%CE%B5%CF%82" target="_blank" rel="noopener noreferrer" className="self-start text-[#0D0D0D] px-8 py-4 rounded-full text-sm font-medium hover:opacity-90 transition-opacity" style={{backgroundColor: GOLD}}>
+                  Κλείσε δωρεάν συνεδρία ενημέρωσης →
+                </a>
+              ) : (
+                <>
+                  <a href="/63days" className="self-start text-[#0D0D0D] px-8 py-4 rounded-full text-sm font-medium hover:opacity-90 transition-opacity" style={{backgroundColor: GOLD}}>
+                    63 Μέρες Ζωής · Έναρξη {SIXTY_THREE_START_SHORT} →
+                  </a>
+                  <a href="https://calendly.com/withinsuccess1/withinsuccess?a1=%CE%91%CF%84%CE%BF%CE%BC%CE%B9%CE%BA%CE%AD%CF%82%20%CF%83%CF%85%CE%BD%CE%B5%CE%B4%CF%81%CE%AF%CE%B5%CF%82" target="_blank" rel="noopener noreferrer" className="self-start text-sm text-gray-500 underline underline-offset-4 hover:text-black transition-colors">
+                    ή κλείσε δωρεάν συνεδρία ενημέρωσης
+                  </a>
+                </>
+              )}
             </div>
             <div className="flex gap-8 pt-4 border-t border-gray-100">
               <div><span className="text-2xl font-semibold">900+</span><p className="text-xs text-gray-500 mt-1">Άτομα</p></div>
