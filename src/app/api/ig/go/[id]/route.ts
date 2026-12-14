@@ -23,7 +23,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
 
   const { data: th } = await supabaseAdmin
     .from('ig_threads')
-    .select('id, clicked_at, ig_automations(name, link_url)')
+    .select('id, clicked_at, channel, ig_automations(name, link_url)')
     .eq('id', id)
     .maybeSingle()
 
@@ -44,7 +44,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     return NextResponse.redirect(SITE_URL)
   }
   if (!target.searchParams.has('utm_source')) {
-    target.searchParams.set('utm_source', 'instagram')
+    target.searchParams.set('utm_source', (th as { channel?: string }).channel === 'fb' ? 'facebook' : 'instagram')
     target.searchParams.set('utm_medium', 'dm')
     target.searchParams.set('utm_campaign', slug(auto.name) || 'within-dm')
   }

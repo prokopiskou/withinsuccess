@@ -12,7 +12,7 @@ export async function GET() {
     supabaseAdmin.from('ig_funnel').select('*'),
     supabaseAdmin
       .from('ig_threads')
-      .select('id, automation_id, username, ig_user_id, source, comment_text, stage, follows, created_at, dm_sent_at, tapped_at, link_sent_at, clicked_at, followup_sent_at, last_error')
+      .select('id, automation_id, username, ig_user_id, source, channel, comment_text, stage, follows, created_at, dm_sent_at, tapped_at, link_sent_at, clicked_at, followup_sent_at, last_error')
       .not('ig_user_id', 'like', 'sim_%')
       .order('created_at', { ascending: false })
       .limit(200),

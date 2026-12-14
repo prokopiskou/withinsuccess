@@ -202,9 +202,9 @@ export default function RootLayout({
               if (!window.__wsFbInit) { fbq('init', '${META_PIXEL_ID}'); window.__wsFbInit = true; }
               var __wsMk = false;
               try { var __c = JSON.parse(localStorage.getItem('ws_consent') || 'null'); __wsMk = !!(__c && __c.marketing === true && __c.version === '1.0'); } catch (e) {}
-              // Μέχρι 1/12/2026 23:59 το pixel τρέχει για όλους. Από 2/12 μόνο με consent.
+              // Μέχρι 11/1/2027 23:59 (κλείσιμο εγγραφών 63) το pixel τρέχει για όσους δεν έχουν επιλέξει. Από 12/1 μόνο με consent.
               // Όποιος πάτησε ρητά «Απόρριψη» ΔΕΝ παρακολουθείται.
-              if (!__c && Date.now() < Date.UTC(2026, 11, 2) - 2 * 3600 * 1000) { __wsMk = true; }
+              if (!__c && Date.now() < Date.UTC(2027, 0, 12) - 2 * 3600 * 1000) { __wsMk = true; }
               if (__wsMk) {
                 fbq('consent', 'grant');
                 if (!window.__wsFbPv) { fbq('track', 'PageView'); window.__wsFbPv = true; }

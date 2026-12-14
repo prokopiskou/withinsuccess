@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { setSetting, subscribeWebhooks } from '@/lib/igClient'
+import { hasMessenger, setSetting, subscribeMessenger, subscribeWebhooks } from '@/lib/igClient'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,7 +10,10 @@ export async function POST(req: NextRequest) {
   if (body.action === 'subscribe') {
     try {
       const r = await subscribeWebhooks()
-      return NextResponse.json(r, { status: r.ok ? 200 : 400 })
+      // Αν έχει μπει και σελίδα Facebook, γράφεται κι αυτή (Messenger).
+      const fb = hasMessenger() ? await subscribeMessenger() : null
+      const ok = r.ok && (!fb || fb.ok)
+      return NextResponse.json({ ok, text: fb ? `IG: ${r.text} · FB: ${fb.text}` : r.text }, { status: ok ? 200 : 400 })
     } catch (e) {
       return NextResponse.json({ ok: false, text: (e as Error).message }, { status: 400 })
     }

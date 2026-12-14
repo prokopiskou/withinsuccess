@@ -16,11 +16,11 @@ export default function MetaPixel() {
   useEffect(() => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     if ((window as any).fbq) return;
-    // Μέχρι 1/12/2026 23:59 το pixel τρέχει για όλους (απόφαση ιδιοκτήτη).
-    // Από 2/12 γυρνάει αυτόματα σε λειτουργία μόνο με marketing consent.
+    // Μέχρι 11/1/2027 23:59 το pixel τρέχει για όσους δεν έχουν επιλέξει ακόμα (απόφαση ιδιοκτήτη, 14/12/2026).
+    // Από 12/1 γυρνάει αυτόματα σε λειτουργία μόνο με marketing consent.
     // Όποιος πάτησε ρητά «Απόρριψη» ΔΕΝ παρακολουθείται.
     const consent = getConsent();
-    const consentOnly = Date.now() >= Date.UTC(2026, 11, 2) - 2 * 3600 * 1000;
+    const consentOnly = Date.now() >= Date.UTC(2027, 0, 12) - 2 * 3600 * 1000;
     if (consent && consent.marketing !== true) return;
     if (consentOnly && consent?.marketing !== true) return;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

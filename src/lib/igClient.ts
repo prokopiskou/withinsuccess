@@ -129,6 +129,17 @@ export async function refreshToken(): Promise<{ ok: boolean; expiresInDays?: num
 
 export type Outgoing = { kind: 'public_reply' | 'dm'; to: string; text: string; buttons?: { title: string; url?: string; payload?: string }[] }
 const captureStore = new AsyncLocalStorage<Outgoing[]>()
+
+// ---------- κανάλι: Instagram ή Facebook Messenger ----------
+// Ίδιοι αυτοματισμοί, ίδια ροή. Το κανάλι αλλάζει μόνο πού και με ποιο token στέλνουμε.
+// Env για Messenger: FB_PAGE_ID, FB_PAGE_TOKEN (Page access token με pages_messaging).
+export type Channel = 'ig' | 'fb'
+const channelStore = new AsyncLocalStorage<Channel>()
+export const currentChannel = (): Channel => channelStore.getStore() || 'ig'
+export function withChannel<T>(ch: Channel, fn: () => Promise<T>): Promise<T> {
+  return channelStore.run(ch, fn)
+}
+export const hasMessenger = () => !!(process.env.FB_PAGE_ID && process.env.FB_PAGE_TOKEN)
 const capturing = () => captureStore.getStore()
 
 /** Τρέχει τη ροή χωρίς να στείλει τίποτα και επιστρέφει τα μηνύματα που θα έφευγαν */
@@ -150,8 +161,11 @@ async function igPost(path: string, body: unknown, describe: Outgoing): Promise<
     await supabaseAdmin.from('ig_events').insert({ type: 'dry_run', detail: JSON.stringify(describe).slice(0, 900) })
     return { ok: true, status: 200, text: 'dry-run' }
   }
-  const token = await getToken()
-  const res = await fetch(`${await base()}${path}`, {
+  const fb = currentChannel() === 'fb'
+  if (fb && !hasMessenger()) return { ok: false, status: 0, text: 'FB_PAGE_ID / FB_PAGE_TOKEN λείπουν' }
+  const token = fb ? process.env.FB_PAGE_TOKEN! : await getToken()
+  const url = fb ? `https://graph.facebook.com/${API_VERSION}${path}` : `${await base()}${path}`
+  const res = await fetch(url, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -176,12 +190,16 @@ export async function sendDm(recipient: Recipient, text: string, buttons: Button
     text,
     buttons: buttons.map(b => ({ title: b.title, ...(b.type === 'web_url' ? { url: b.url } : { payload: b.payload }) })),
   }
-  const igId = capturing() || (await isDryRun()) ? 'me' : await getIgUserId()
+  const fb = currentChannel() === 'fb'
+  const igId = fb ? process.env.FB_PAGE_ID || 'me' : capturing() || (await isDryRun()) ? 'me' : await getIgUserId()
+  // Messenger θέλει messaging_type· μέσα στο 24ωρο παράθυρο = RESPONSE.
+  const extra = fb ? { messaging_type: 'RESPONSE' } : {}
 
   if (buttons.length) {
     const r = await igPost(
       `/${igId}/messages`,
       {
+        ...extra,
         recipient,
         message: {
           attachment: {
@@ -200,9 +218,9 @@ export async function sendDm(recipient: Recipient, text: string, buttons: Button
     console.warn('[IG] button template failed:', r.status, r.text.slice(0, 300))
     const url = buttons.find(b => b.type === 'web_url') as { url: string } | undefined
     if (!url) return r
-    return igPost(`/${igId}/messages`, { recipient, message: { text: `${text}\n\n${url.url}`.slice(0, 1000) } }, describe)
+    return igPost(`/${igId}/messages`, { ...extra, recipient, message: { text: `${text}\n\n${url.url}`.slice(0, 1000) } }, describe)
   }
-  return igPost(`/${igId}/messages`, { recipient, message: { text: text.slice(0, 1000) } }, describe)
+  return igPost(`/${igId}/messages`, { ...extra, recipient, message: { text: text.slice(0, 1000) } }, describe)
 }
 
 export async function replyToComment(commentId: string, message: string) {
@@ -211,6 +229,7 @@ export async function replyToComment(commentId: string, message: string) {
 
 /** Σε ακολουθεί; null = δεν ξέρουμε (τότε δεν μπλοκάρουμε). */
 export async function followsMe(igsid: string): Promise<boolean | null> {
+  if (currentChannel() === 'fb') return null // στο Messenger δεν υπάρχει έλεγχος follow
   if (capturing()) return true
   if (await isDryRun()) return true
   try {
@@ -285,4 +304,14 @@ export function fill(text: string, username?: string | null): string {
 /** Link που περνάει από εμάς για να μετράμε κλικ */
 export function trackedLink(threadId: string) {
   return `${SITE_URL}/api/ig/go/${threadId}`
+}
+
+/** Γράφει τη σελίδα Facebook στα webhooks του Messenger (messages, postbacks). Μία φορά. */
+export async function subscribeMessenger(): Promise<{ ok: boolean; text: string }> {
+  if (!hasMessenger()) return { ok: false, text: 'FB_PAGE_ID / FB_PAGE_TOKEN λείπουν' }
+  const res = await fetch(
+    `https://graph.facebook.com/${API_VERSION}/${process.env.FB_PAGE_ID}/subscribed_apps?subscribed_fields=messages,messaging_postbacks`,
+    { method: 'POST', headers: { Authorization: `Bearer ${process.env.FB_PAGE_TOKEN}` } },
+  )
+  return { ok: res.ok, text: (await res.text()).slice(0, 300) }
 }

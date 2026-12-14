@@ -13,6 +13,9 @@ import {
   sendDm,
   withCapture,
   trackedLink,
+  currentChannel,
+  withChannel,
+  type Channel,
 } from '@/lib/igClient'
 
 /**
@@ -38,6 +41,7 @@ type Thread = {
   link_sent_at: string | null
   clicked_at: string | null
   followup_sent_at: string | null
+  channel?: Channel
 }
 
 // ---------- webhook entry ----------
@@ -68,6 +72,18 @@ export type MessagingEvent = {
 }
 
 export async function handleWebhook(body: WebhookBody) {
+  // Facebook σελίδα (Messenger, και απαντήσεις σε story): ίδια ροή, κανάλι «fb», μόνο μηνύματα.
+  if (body.object === 'page') {
+    return withChannel('fb', async () => {
+      for (const entry of body.entry || []) {
+        const myId = entry.id || process.env.FB_PAGE_ID || ''
+        for (const m of entry.messaging || []) {
+          if (m.postback) await onPostback(m, myId)
+          else if (m.message) await onMessage(m, myId)
+        }
+      }
+    })
+  }
   if (body.object !== 'instagram') return
   for (const entry of body.entry || []) {
     const myId = entry.id || (await getIgUserId())
@@ -127,6 +143,7 @@ async function startThread(
     .from('ig_threads')
     .insert({
       automation_id: a.id,
+      channel: currentChannel(),
       ig_user_id: t.igUserId,
       username: t.username || null,
       source: t.source,
@@ -284,10 +301,11 @@ export async function processFollowups(): Promise<{ sent: number; skipped: numbe
       continue
     }
     const to = { id: th.ig_user_id }
-    const r =
+    const r = await withChannel(th.channel || 'ig', () =>
       th.stage === 'follow_asked'
-        ? await sendDm(to, fill(a.follow_text, th.username), [{ type: 'postback', title: a.follow_label || 'Σε ακολουθώ', payload: payload(th.id, 'FOLLOW') }])
-        : await sendDm(to, fill(a.followup_text, th.username), [{ type: 'web_url', title: a.button_label || 'Δες εδώ', url: trackedLink(th.id) }])
+        ? sendDm(to, fill(a.follow_text, th.username), [{ type: 'postback', title: a.follow_label || 'Σε ακολουθώ', payload: payload(th.id, 'FOLLOW') }])
+        : sendDm(to, fill(a.followup_text, th.username), [{ type: 'web_url', title: a.button_label || 'Δες εδώ', url: trackedLink(th.id) }]),
+    )
     if (r.ok) sent++
     else await updateThread(th.id, { last_error: `followup ${r.status} ${r.text.slice(0, 260)}` })
   }
