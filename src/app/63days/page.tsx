@@ -495,11 +495,11 @@ function PageContent() {
           <div className="text-gray-300 leading-relaxed space-y-1 mb-12 max-w-xl mx-auto">
             <p>7 χρόνια δουλεύει με ανθρώπους που θέλουν να αλλάξουν από μέσα.</p>
             <p>Σε ατομικές συνεδρίες. Σε σεμινάρια δια ζώσης. Σε εταιρείες.</p>
-            <p>Πάνω από 2.000 άνθρωποι έχουν περάσει από τα προγράμματά του.</p>
+            <p>Πάνω από 5.000 άνθρωποι έχουν περάσει από τα προγράμματά του.</p>
             <p className="pt-4 text-white">Το 63 Μέρες Ζωής είναι η μέθοδος που μέχρι τώρα έδινε μόνο στο 1-1.</p>
           </div>
           <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto">
-            {[['2.000+', 'στα προγράμματα'], ['900+', 'προσωπικά'], ['192k', 'κοινότητα']].map(([n, l]) => (
+            {[['5.000+', 'στα προγράμματα'], ['900+', 'προσωπικά'], ['192k', 'κοινότητα']].map(([n, l]) => (
               <div key={l}>
                 <p className="text-3xl md:text-4xl font-semibold" style={{ fontFamily: 'Georgia, serif', color: GOLD }}>{n}</p>
                 <p className="text-xs text-gray-400 mt-1 uppercase tracking-widest">{l}</p>
