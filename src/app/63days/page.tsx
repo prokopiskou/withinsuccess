@@ -499,7 +499,7 @@ function PageContent() {
             <p className="pt-4 text-white">Το 63 Μέρες Ζωής είναι η μέθοδος που μέχρι τώρα έδινε μόνο στο 1-1.</p>
           </div>
           <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto">
-            {[['900+', 'άνθρωποι'], ['7+', 'χρόνια'], ['192k', 'κοινότητα']].map(([n, l]) => (
+            {[['2.000+', 'στα προγράμματα'], ['900+', 'προσωπικά'], ['192k', 'κοινότητα']].map(([n, l]) => (
               <div key={l}>
                 <p className="text-3xl md:text-4xl font-semibold" style={{ fontFamily: 'Georgia, serif', color: GOLD }}>{n}</p>
                 <p className="text-xs text-gray-400 mt-1 uppercase tracking-widest">{l}</p>
