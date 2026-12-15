@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
+import { trackWaitlistLead } from '@/lib/analytics'
 
 const GOLD = '#C9A96E'
 
@@ -34,6 +35,7 @@ export default function ClosedProgramCTA({ source = '63days' }: Props) {
       }
 
       setSubmitted(true)
+      trackWaitlistLead(`${source}_waitlist`, email)
     } catch (err) {
       const e = err as Error
       setError(e.message || 'Σφάλμα. Δοκίμασε ξανά.')

@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import SiteNav from "@/components/SiteNav";
-import MetaPixel, { trackEvent } from "@/components/MetaPixel";
+import MetaPixel from "@/components/MetaPixel";
+import { trackCoachingApplication } from "@/lib/analytics";
 
 const GOLD = '#C9A96E';
 
@@ -28,7 +29,7 @@ export default function Apply() {
         body: JSON.stringify(form),
       });
       setSubmitted(true);
-      trackEvent("Lead");
+      trackCoachingApplication(form.email);
     } catch {
       setSubmitting(false);
     }

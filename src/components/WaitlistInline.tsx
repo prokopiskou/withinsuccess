@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { trackWaitlistLead } from '@/lib/analytics'
 
 const GOLD = '#C9A96E'
 
@@ -29,6 +30,7 @@ export default function WaitlistInline({ source = 'within_path', label = 'Μπε
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, source }),
       })
+      trackWaitlistLead(`${source}_waitlist`, email)
     } catch (e) {
       console.error('waitlist failed', e)
     }

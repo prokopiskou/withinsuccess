@@ -21,7 +21,7 @@ export default function Waitlist() {
       body: JSON.stringify({ name, email, source: 'seminar' }),
     });
     setSubmitted(true);
-    trackSeminarWaitlist('live_seminar');
+    trackSeminarWaitlist('live_seminar', email);
     setLoading(false);
   };
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { trackEvent } from '@/components/MetaPixel'
+import { trackWaitlistLead } from '@/lib/analytics'
 import { THIRTY_DAYS_CLOSES_AT, isThirtyDaysClosed } from '@/lib/thirtyDays'
 
 /** true μετά το κλείσιμο. Αλλάζει μόνο του τη στιγμή του κλεισίματος, χωρίς refresh. */
@@ -37,7 +37,7 @@ export default function ThirtyDaysWaitlist({ dark = false, source = '30days' }: 
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.success) throw new Error(data.error || 'Κάτι πήγε στραβά. Δοκίμασε ξανά.')
       setState('done')
-      trackEvent('Lead', { content_name: '30days_waitlist' })
+      trackWaitlistLead('30days_waitlist', email)
     } catch (err) {
       setState('error')
       setError((err as Error).message)

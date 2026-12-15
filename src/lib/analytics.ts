@@ -151,7 +151,19 @@ export type LeadCategory =
   | 'newsletter'  // Newsletter signup
   | 'general'     // Generic fallback
 
-export function trackLead(category: LeadCategory, source?: string) {
+// Ρητό marketing consent (ίδιος έλεγχος με το layout: marketing + version 1.0).
+// Χρησιμοποιείται για το server-side Lead: πάει στο Meta ΜΟΝΟ με ρητή αποδοχή.
+function hasExplicitMarketingConsent(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    const c = JSON.parse(localStorage.getItem('ws_consent') || 'null')
+    return !!(c && c.marketing === true && c.version === '1.0')
+  } catch {
+    return false
+  }
+}
+
+export function trackLead(category: LeadCategory, source?: string, email?: string) {
   if (typeof window === 'undefined') return
 
   const eventId = generateEventId('lead')
@@ -163,12 +175,22 @@ export function trackLead(category: LeadCategory, source?: string) {
     source: eventSource
   })
 
-  // Meta Pixel — Lead event with content_category for segmentation
-  if (hasMarketingConsent()) {
-    window.fbq?.('track', 'Lead', {
-      content_category: category,
-      content_name: eventSource
-    }, { eventID: eventId })
+  // Meta Pixel (browser). Το ίδιο το pixel κρατάει την κατάσταση consent (grant/revoke)
+  // από το layout, οπότε ό,τι μπλοκάρεται εκεί δεν φεύγει.
+  window.fbq?.('track', 'Lead', {
+    content_category: category,
+    content_name: eventSource
+  }, { eventID: eventId })
+
+  // Meta Conversions API (server). Πιάνει όσους αποδέχτηκαν αλλά έχουν adblock / Safari.
+  // Ίδιο event_id με το pixel → το Meta το μετράει μία φορά.
+  if (hasExplicitMarketingConsent()) {
+    fetch('/api/track/lead', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({ eventId, category, source: eventSource, email: email || undefined, url: window.location.href }),
+    }).catch(() => {})
   }
 
   console.log(`[Analytics] Lead tracked: ${category} from ${eventSource}`)
@@ -176,9 +198,10 @@ export function trackLead(category: LeadCategory, source?: string) {
 
 // Helper shortcuts for common lead actions
 export const trackQuizLead = () => trackLead('quiz', 'assessment')
-export const trackSeminarWaitlist = (seminarName: string) => trackLead('seminars', seminarName)
-export const trackCoachingApplication = () => trackLead('1-1', 'application_form')
-export const trackNewsletterSignup = (location: string) => trackLead('newsletter', location)
+export const trackSeminarWaitlist = (seminarName: string, email?: string) => trackLead('seminars', seminarName, email)
+export const trackCoachingApplication = (email?: string) => trackLead('1-1', 'application_form', email)
+export const trackNewsletterSignup = (location: string, email?: string) => trackLead('newsletter', location, email)
+export const trackWaitlistLead = (source: string, email?: string) => trackLead('general', source, email)
 
 // ============================================================
 // CUSTOM EVENTS — For specific funnel steps
