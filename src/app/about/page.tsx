@@ -38,7 +38,7 @@ export default function About() {
       <section className="py-16 px-6 bg-gray-50">
         <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
           <div className="text-center">
-            <span className="text-4xl font-semibold" style={{fontFamily: 'Georgia, serif'}}>173k</span>
+            <span className="text-4xl font-semibold" style={{fontFamily: 'Georgia, serif'}}>192k</span>
             <p className="text-sm text-gray-400 mt-2">Instagram</p>
           </div>
           <div className="text-center">

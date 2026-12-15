@@ -355,7 +355,7 @@ export default function OpenConversationPage() {
             </p>
             <div className="flex gap-8 text-sm">
               <div><p className="text-2xl font-semibold" style={{ fontFamily: 'Georgia, serif', color: GOLD }}>900+</p><p className="text-gray-500">άνθρωποι που βοήθησα</p></div>
-              <div><p className="text-2xl font-semibold" style={{ fontFamily: 'Georgia, serif', color: GOLD }}>180k</p><p className="text-gray-500">στο Instagram</p></div>
+              <div><p className="text-2xl font-semibold" style={{ fontFamily: 'Georgia, serif', color: GOLD }}>192k</p><p className="text-gray-500">στο Instagram</p></div>
             </div>
           </div>
         </div>

@@ -477,6 +477,38 @@ function PageContent() {
         </div>
       </section>
 
+      {/* ΠΟΙΟΣ ΘΑ ΣΕ ΚΑΘΟΔΗΓΕΙ */}
+      <section className="py-20 px-6 bg-black text-white">
+        <div className="max-w-3xl mx-auto text-center">
+          <div className="flex items-center justify-center gap-3 mb-10">
+            <div className="h-px w-8" style={{ backgroundColor: GOLD }} />
+            <p className="text-xs font-medium tracking-[0.25em] text-gray-400 uppercase">Ποιος θα σε καθοδηγεί</p>
+            <div className="h-px w-8" style={{ backgroundColor: GOLD }} />
+          </div>
+          <h2 className="text-4xl md:text-5xl font-semibold mb-3" style={{ fontFamily: 'Georgia, serif' }}>Προκόπης Κούκης</h2>
+          <p className="text-sm text-gray-400 mb-10">Ιδρυτής του WithinSuccess. Δημιουργός της μεθόδου The Within Path™.</p>
+          <div className="grid grid-cols-3 gap-2 md:gap-3 mb-10">
+            {['/prokopis_stage_63.webp', '/prokopis_seminar_63.webp', '/prokopis_corporate_63.webp'].map((src) => (
+              <img key={src} src={src} alt="Ο Προκόπης Κούκης σε σεμινάριο" loading="lazy" className="w-full aspect-[4/5] object-cover rounded-xl" />
+            ))}
+          </div>
+          <div className="text-gray-300 leading-relaxed space-y-1 mb-12 max-w-xl mx-auto">
+            <p>7 χρόνια δουλεύω με ανθρώπους που θέλουν να αλλάξουν από μέσα.</p>
+            <p>Σε ατομικές συνεδρίες. Σε σεμινάρια δια ζώσης. Σε εταιρείες.</p>
+            <p>Πάνω από 900 άνθρωποι έχουν περάσει από τα προγράμματά μου.</p>
+            <p className="pt-4 text-white">Το 63 Μέρες Ζωής είναι η μέθοδος που μέχρι τώρα έδινα μόνο στο 1-1.</p>
+          </div>
+          <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto">
+            {[['900+', 'άνθρωποι'], ['7+', 'χρόνια'], ['192k', 'κοινότητα']].map(([n, l]) => (
+              <div key={l}>
+                <p className="text-3xl md:text-4xl font-semibold" style={{ fontFamily: 'Georgia, serif', color: GOLD }}>{n}</p>
+                <p className="text-xs text-gray-400 mt-1 uppercase tracking-widest">{l}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Η ΑΠΟΦΑΣΗ */}
       <section id="apofasi" ref={pricingRef} className="py-20 px-6 bg-gray-50 scroll-mt-8">
         <div className="max-w-xl mx-auto text-center">
