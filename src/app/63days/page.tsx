@@ -486,7 +486,7 @@ function PageContent() {
             <div className="h-px w-8" style={{ backgroundColor: GOLD }} />
           </div>
           <h2 className="text-4xl md:text-5xl font-semibold mb-3" style={{ fontFamily: 'Georgia, serif' }}>Προκόπης Κούκης</h2>
-          <p className="text-sm text-gray-400 mb-10">Ιδρυτής του WithinSuccess. Δημιουργός της μεθόδου The Within Path™.</p>
+          <p className="text-sm text-gray-400 mb-10">Coach και ιδρυτής του WithinSuccess.<br />Δημιουργός της μεθόδου The Within Path™.</p>
           <div className="grid grid-cols-3 gap-2 md:gap-3 mb-10">
             {['/prokopis_stage_63.webp', '/prokopis_seminar_63.webp', '/prokopis_corporate_63.webp'].map((src) => (
               <img key={src} src={src} alt="Ο Προκόπης Κούκης σε σεμινάριο" loading="lazy" className="w-full aspect-[4/5] object-cover rounded-xl" />
