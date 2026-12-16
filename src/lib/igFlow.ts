@@ -61,8 +61,13 @@ export type CommentValue = {
   comment_id?: string
   text?: string
   parent_id?: string
-  from?: { id: string; username?: string }
+  from?: { id: string; username?: string; name?: string }
   media?: { id: string; media_product_type?: string }
+  // Facebook σελίδα (field «feed»)
+  item?: string
+  verb?: string
+  message?: string
+  post_id?: string
 }
 export type MessagingEvent = {
   sender?: { id: string }
@@ -77,6 +82,15 @@ export async function handleWebhook(body: WebhookBody) {
     return withChannel('fb', async () => {
       for (const entry of body.entry || []) {
         const myId = entry.id || process.env.FB_PAGE_ID || ''
+        // Σχόλια σε post της σελίδας → ίδια ροή με τα σχόλια του Instagram (ιδιωτική απάντηση στο Messenger)
+        for (const change of entry.changes || []) {
+          const v = change.value
+          if (change.field !== 'feed' || v?.item !== 'comment' || v.verb !== 'add') continue
+          await onComment(
+            { id: v.comment_id, text: v.message, from: v.from ? { id: v.from.id, username: v.from.name } : undefined, media: v.post_id ? { id: v.post_id } : undefined },
+            myId,
+          )
+        }
         for (const m of entry.messaging || []) {
           if (m.postback) await onPostback(m, myId)
           else if (m.message) await onMessage(m, myId)

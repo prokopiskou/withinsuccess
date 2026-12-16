@@ -224,7 +224,9 @@ export async function sendDm(recipient: Recipient, text: string, buttons: Button
 }
 
 export async function replyToComment(commentId: string, message: string) {
-  return igPost(`/${commentId}/replies`, { message }, { kind: 'public_reply', to: `σχόλιο ${commentId}`, text: message })
+  // Instagram: /{id}/replies · Facebook: /{id}/comments
+  const path = currentChannel() === 'fb' ? `/${commentId}/comments` : `/${commentId}/replies`
+  return igPost(path, { message }, { kind: 'public_reply', to: `σχόλιο ${commentId}`, text: message })
 }
 
 /** Σε ακολουθεί; null = δεν ξέρουμε (τότε δεν μπλοκάρουμε). */
@@ -310,7 +312,7 @@ export function trackedLink(threadId: string) {
 export async function subscribeMessenger(): Promise<{ ok: boolean; text: string }> {
   if (!hasMessenger()) return { ok: false, text: 'FB_PAGE_ID / FB_PAGE_TOKEN λείπουν' }
   const res = await fetch(
-    `https://graph.facebook.com/${API_VERSION}/${process.env.FB_PAGE_ID}/subscribed_apps?subscribed_fields=messages,messaging_postbacks`,
+    `https://graph.facebook.com/${API_VERSION}/${process.env.FB_PAGE_ID}/subscribed_apps?subscribed_fields=messages,messaging_postbacks,feed`,
     { method: 'POST', headers: { Authorization: `Bearer ${process.env.FB_PAGE_TOKEN}` } },
   )
   return { ok: res.ok, text: (await res.text()).slice(0, 300) }
