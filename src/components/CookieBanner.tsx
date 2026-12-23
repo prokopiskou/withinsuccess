@@ -2,14 +2,27 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { getConsent, acceptAll, rejectAll } from '@/lib/consent'
+import { getConsent, acceptAll, rejectAll, type ConsentState } from '@/lib/consent'
 import CookiePreferencesModal from './CookiePreferencesModal'
+
+/** Ανώνυμη μέτρηση του banner. Δεν γράφει τίποτα στη συσκευή. */
+function pingConsent(consent: 'shown' | 'accept' | 'reject' | 'partial', page: string) {
+  try {
+    fetch('/api/pv', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ consent, page }),
+      keepalive: true,
+    }).catch(() => {})
+  } catch {}
+}
 
 export default function CookieBanner() {
   const [show, setShow] = useState(false)
   const [showModal, setShowModal] = useState(false)
   const [mounted, setMounted] = useState(false)
   const barRef = useRef<HTMLDivElement>(null)
+  const shownOn = useRef<string | null>(null) // σελίδα όπου εμφανίστηκε το banner
   const pathname = usePathname()
 
   // Το cookie banner ΔΕΝ εμφανίζεται στο /links (Linktree-style σελίδα)
@@ -54,6 +67,27 @@ export default function CookieBanner() {
     const timer = setTimeout(() => setShow(true), 800)
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Μέτρηση: μία εμφάνιση και μία απάντηση ανά banner
+  useEffect(() => {
+    if (!show || hideOnRoute || shownOn.current) return
+    shownOn.current = pathname || '/'
+    pingConsent('shown', shownOn.current)
+  }, [show, hideOnRoute, pathname])
+
+  useEffect(() => {
+    let answered = false
+    function onConsent(e: Event) {
+      // Μόνο απαντήσεις στο banner, όχι μεταγενέστερες αλλαγές από το footer
+      if (answered || !shownOn.current) return
+      answered = true
+      const c = (e as CustomEvent<ConsentState>).detail
+      const action = c.statistics && c.marketing ? 'accept' : !c.statistics && !c.marketing ? 'reject' : 'partial'
+      pingConsent(action, shownOn.current)
+    }
+    window.addEventListener('consent-updated', onConsent)
+    return () => window.removeEventListener('consent-updated', onConsent)
   }, [])
 
   // Listen for "reopen preferences" event from CookieTrigger

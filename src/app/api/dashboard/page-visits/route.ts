@@ -47,6 +47,7 @@ export async function GET(req: NextRequest) {
       const { data, error } = await supabaseAdmin
         .from('page_visits')
         .select('day,page,source,views')
+        .like('page', '/%') // όχι οι γραμμές του cookie banner (consent:…)
         .gte('day', from)
         .lte('day', to)
         .range(offset, offset + 999)

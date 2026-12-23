@@ -10,6 +10,9 @@ export const dynamic = 'force-dynamic'
  * Επισκέπτης = hash(μυστικό + ημέρα + IP + browser), αλλάζει κάθε μέρα.
  */
 const PAGES = /^\/(30days(-tt)?|63days(-[a-z]+)?(\/[a-z]+)?)$/
+// Μετρητής cookie banner: γράφεται στον ίδιο πίνακα ως «consent:<ενέργεια>:<σελίδα>»
+const CONSENT_ACTIONS = ['shown', 'accept', 'reject', 'partial']
+const CONSENT_PAGE = /^\/[a-z0-9\-/]{0,50}$/
 const BOTS = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|headless|lighthouse|pingdom|uptime|vercel/i
 
 function athensDay(d = new Date()) {
@@ -42,8 +45,12 @@ export async function POST(req: NextRequest) {
     if (!ua || BOTS.test(ua)) return new NextResponse(null, { status: 204 })
 
     const body = await req.json().catch(() => ({}))
-    const page = clip(body.page, 60).toLowerCase().replace(/\/+$/, '')
-    if (!PAGES.test(page)) return new NextResponse(null, { status: 204 })
+    let page = clip(body.page, 60).toLowerCase().replace(/\/+$/, '')
+    if (body.consent !== undefined) {
+      if (!CONSENT_ACTIONS.includes(body.consent)) return new NextResponse(null, { status: 204 })
+      const path = page || '/'
+      page = `consent:${body.consent}:${CONSENT_PAGE.test(path) ? path : '/other'}`
+    } else if (!PAGES.test(page)) return new NextResponse(null, { status: 204 })
 
     const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('x-real-ip') || ''
     const day = athensDay()

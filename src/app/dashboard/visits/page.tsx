@@ -20,11 +20,21 @@ const LABEL = { '30days': '30 Μέρες', '63days': '63 Μέρες' } as const
 const day = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens' }).format(d)
 const eur = (n: number) => n.toLocaleString('el-GR', { maximumFractionDigits: 0 }) + '€'
 
+type ConsentRow = {
+  page: string
+  shown: number
+  acceptPct: number
+  rejectPct: number
+  partialPct: number
+  nonePct: number
+}
+
 export default function VisitsPage() {
   const [from, setFrom] = useState(() => day(new Date(Date.now() - 29 * 864e5)))
   const [to, setTo] = useState(() => day(new Date()))
   const [rows, setRows] = useState<Row[] | null>(null)
   const [error, setError] = useState('')
+  const [consent, setConsent] = useState<ConsentRow[] | null>(null)
 
   useEffect(() => {
     let off = false
@@ -36,6 +46,10 @@ export default function VisitsPage() {
         else setError(j.error || 'Σφάλμα')
       })
       .catch((e) => { if (!off) setError(String(e)) })
+    fetch(`/api/dashboard/consent-stats?from=${from}&to=${to}`)
+      .then((r) => r.json())
+      .then((j) => { if (!off && j.success) setConsent([j.total, ...j.pages]) })
+      .catch(() => {})
     return () => { off = true }
   }, [from, to])
 
@@ -99,6 +113,32 @@ export default function VisitsPage() {
               </section>
             ))}
           </div>
+        )}
+
+        {consent && (
+          <section className="border border-gray-200 rounded-2xl p-6 mt-6">
+            <h2 className="text-lg font-semibold mb-1">Αποδοχή cookies</h2>
+            <p className="text-xs text-gray-500 mb-4">Ποσοστά επί όσων είδαν το banner. Μετράει από τις 23/12/2026.</p>
+            {consent[0].shown === 0 ? (
+              <p className="text-gray-400 text-sm">Δεν υπάρχουν ακόμα δεδομένα.</p>
+            ) : (
+              <table className="w-full text-sm">
+                <thead><tr className="text-gray-400 text-xs"><th className="text-left">Σελίδα</th><th className="text-right">Είδαν</th><th className="text-right">Αποδοχή</th><th className="text-right">Απόρριψη</th><th className="text-right">Μερική</th><th className="text-right">Τίποτα</th></tr></thead>
+                <tbody>
+                  {consent.map((c) => (
+                    <tr key={c.page} className="border-t border-gray-100">
+                      <td className="py-1">{c.page}</td>
+                      <td className="py-1 text-right">{c.shown}</td>
+                      <td className="py-1 text-right font-semibold">{c.acceptPct}%</td>
+                      <td className="py-1 text-right">{c.rejectPct}%</td>
+                      <td className="py-1 text-right">{c.partialPct}%</td>
+                      <td className="py-1 text-right text-gray-400">{c.nonePct}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </section>
         )}
       </div>
     </main>
