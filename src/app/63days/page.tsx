@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useViewPricing, useScrollDepth } from '@/lib/hooks/useAnalyticsHooks'
 import UTMCapture from '@/components/UTMCapture'
-import { SixtyThreeCTA, SixtyThreeBar } from '@/components/SixtyThreeOffer'
+import { SixtyThreeCTA, SixtyThreeBar, SixtyThreeHeroButton } from '@/components/SixtyThreeOffer'
 
 const GOLD = '#C9A96E'
 
@@ -109,6 +109,7 @@ function PageContent() {
           Δεν σου λείπει η θέληση.<br />
           <span className="text-gray-500">Σου λείπει ένα σύστημα να σε κρατάει σε πορεία.</span>
         </h1>
+        <SixtyThreeHeroButton />
         <div className="text-lg text-gray-600 leading-relaxed space-y-3 mb-10 max-w-xl mx-auto">
           <p>Οι περισσότεροι ξεκινάνε δυνατά.</p>
           <p>Και σταματάνε αθόρυβα.</p>
