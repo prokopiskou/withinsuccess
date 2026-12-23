@@ -28,7 +28,10 @@ export default function CookieBanner() {
   // Το cookie banner ΔΕΝ εμφανίζεται στο /links (Linktree-style σελίδα)
   const hideOnRoute = pathname === '/links'
   // Στις landing του 30days και της Ανοιχτής Συζήτησης: λεπτή μπάρα αντί για κάρτα (λιγότερη τριβή στο κινητό)
+  // /63days: ακόμα πιο λεπτή, σε μία γραμμή, για να μη σκεπάζει το κουμπί της πρώτης οθόνης
+  const thinBar = pathname === '/63days'
   const slimBar =
+    thinBar ||
     pathname === '/30days' ||
     pathname === '/30days-tt' ||
     pathname?.startsWith('/anoixti-syzitisi')
@@ -136,7 +139,41 @@ export default function CookieBanner() {
 
   return (
     <>
-      {show && slimBar && (
+      {show && thinBar && (
+        <div
+          ref={barRef}
+          className="fixed bottom-0 left-0 right-0 z-[60] bg-white border-t border-gray-200 pb-[env(safe-area-inset-bottom)]"
+          role="dialog"
+          aria-label="Επιλογές cookies"
+        >
+          <div className="max-w-3xl mx-auto px-3 py-2 flex items-center gap-2">
+            <p className="flex-1 min-w-0 text-[11px] leading-tight text-gray-600">
+              Cookies για στατιστικά και διαφημίσεις.{' '}
+              <span className="whitespace-nowrap">
+                <a href="/privacy" className="underline hover:text-black">Πολιτική</a>
+                {' · '}
+                <button type="button" onClick={handleManage} className="underline hover:text-black">Ρυθμίσεις</button>
+              </span>
+            </p>
+            <button
+              type="button"
+              onClick={handleReject}
+              className="shrink-0 px-3 py-2 rounded-full text-xs font-medium border border-black text-black hover:bg-gray-50"
+            >
+              Απόρριψη
+            </button>
+            <button
+              type="button"
+              onClick={handleAccept}
+              className="shrink-0 px-3 py-2 rounded-full text-xs font-medium border border-black bg-black text-white hover:bg-gray-800"
+            >
+              Αποδοχή
+            </button>
+          </div>
+        </div>
+      )}
+
+      {show && slimBar && !thinBar && (
         <div
           ref={barRef}
           className="fixed bottom-0 left-0 right-0 z-[60] bg-white border-t border-gray-200 shadow-[0_-8px_24px_rgba(0,0,0,0.08)] pb-[env(safe-area-inset-bottom)]"
