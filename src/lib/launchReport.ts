@@ -81,13 +81,28 @@ function ruleAdvice(now: Period, adsets: { name: string; frequency: number }[]):
   return out
 }
 
-async function aiAdvice(facts: unknown): Promise<{ summary: string; advice: string[] } | null> {
-  if (!process.env.ANTHROPIC_API_KEY) return null
+type Advice = { summary: string; advice: string[]; error?: undefined } | { error: string }
+
+/** Δοκιμάζει τα μοντέλα με τη σειρά. Αν αποτύχουν όλα, η αναφορά φεύγει με τους απλούς κανόνες. */
+async function aiAdvice(facts: unknown): Promise<Advice> {
+  if (!process.env.ANTHROPIC_API_KEY) return { error: 'λείπει το ANTHROPIC_API_KEY' }
+  const models = [process.env.LAUNCH_REPORT_MODEL, 'claude-sonnet-5-5', 'claude-sonnet-4-5'].filter((m): m is string => !!m)
+  let error = ''
+  for (const model of models) {
+    const r = await askModel(model, facts)
+    if (r.error === undefined) return r
+    error = `${model}: ${r.error}`
+    console.error('[launch-report] AI', error)
+  }
+  return { error }
+}
+
+async function askModel(model: string, facts: unknown): Promise<Advice> {
   try {
-    const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
+    const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, timeout: 20_000, maxRetries: 0 })
     const r = await client.messages.create({
-      model: process.env.LAUNCH_REPORT_MODEL || 'claude-sonnet-5-5',
-      max_tokens: 1200,
+      model,
+      max_tokens: 3000,
       system: `Γράφεις τη σύντομη αναφορά launch για τον Προκόπη (WithinSuccess). Απλά ελληνικά, χωρίς ορολογία, χωρίς emoji, χωρίς παύλες.
 Κανόνες:
 - Χρησιμοποίησε ΜΟΝΟ τους αριθμούς που σου δίνονται. Μην υπολογίσεις ή μαντέψεις άλλους. null = δεν το ξέρουμε, πες το.
@@ -96,17 +111,17 @@ async function aiAdvice(facts: unknown): Promise<{ summary: string; advice: stri
 - Όριο κόστους ανά αγορά από διαφήμιση: ${LAUNCH.maxCostPerSale} €.
 - Το πολύ μία αλλαγή στις διαφημίσεις, γιατί κάθε αλλαγή τις ξαναβάζει σε φάση εκμάθησης.
 - Αν δεν χρειάζεται αλλαγή, πες το.
+- Κοίτα πώς μοιράζονται τα έξοδα ανά διαφήμιση και πες αν το Meta δίνει τα λεφτά σε διαφημίσεις που δεν πουλάνε.
 - Τιμές προγράμματος: ${sixtyThreeTiersText()}. Στις λήξεις τιμής το email πουλάει περισσότερο από τις διαφημίσεις (20/12: 9 από τις 13 αγορές).
 Απάντησε ΜΟΝΟ με JSON: {"summary": "1-2 προτάσεις: πάμε καλύτερα, ίδια ή χειρότερα και γιατί", "advice": ["έως 3 προτάσεις: τι να κάνει και γιατί"]}`,
       messages: [{ role: 'user', content: JSON.stringify(facts) }],
     })
     const text = r.content.map((c) => (c.type === 'text' ? c.text : '')).join('')
     const j = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1))
-    if (typeof j.summary !== 'string' || !Array.isArray(j.advice)) return null
+    if (typeof j.summary !== 'string' || !Array.isArray(j.advice)) return { error: 'απάντηση χωρίς summary/advice' }
     return { summary: j.summary, advice: j.advice.filter((x: unknown) => typeof x === 'string').slice(0, 3) }
   } catch (err) {
-    console.error('[launch-report] AI:', (err as Error).message)
-    return null
+    return { error: (err as Error).message.slice(0, 200) }
   }
 }
 
@@ -145,7 +160,8 @@ export async function buildLaunchReport(today = athensDay()) {
 
   const left = now.people === null ? [] : d.left.slice(0, 5).map((x) => ({ section: x.name, people: x.people }))
   // Στο AI δεν στέλνονται ονόματα ή email αγοραστών
-  const ai = await aiAdvice({ today, last2days: now, previous2days: prev, ads, left, metaError: metaError || null })
+  const aiResult = await aiAdvice({ today, last2days: now, previous2days: prev, ads, left, metaError: metaError || null })
+  const ai = aiResult.error === undefined ? aiResult : null
   const advice = ai?.advice.length ? ai.advice : ruleAdvice(now, adsets)
 
   const cost = (x: Period) => (x.spend === null ? '—' : x.salesAds ? eur(x.spend / x.salesAds) : x.spend ? 'καμία αγορά' : '—')
@@ -165,7 +181,7 @@ export async function buildLaunchReport(today = athensDay()) {
 
   const td = 'padding:8px 6px;border-top:1px solid #EEE;font-size:14px;'
   const h2 = (t: string) => `<h2 style="font-size:16px;margin:28px 0 8px;">${t}</h2>`
-  const summary = ai?.summary || `${now.sales} αγορές στις ${short(from)} και ${short(to)}, έναντι ${prev.sales} τις δύο προηγούμενες μέρες.`
+  const summary = ai?.summary || `${now.sales} ${now.sales === 1 ? 'αγορά' : 'αγορές'} στις ${short(from)} και ${short(to)}, έναντι ${prev.sales} τις δύο προηγούμενες μέρες.`
   const html = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#0D0D0D;line-height:1.6;">
 <p style="color:#8A6D2F;font-size:12px;letter-spacing:1px;margin:0;">${esc(LAUNCH.name)}</p>
 <h1 style="font-size:22px;margin:4px 0 12px;">Αναφορά ${short(from)} και ${short(to)}</h1>
@@ -178,7 +194,7 @@ ${left.length ? h2('Πού σταματάνε στη σελίδα') + `<ul style
 <p style="font-size:12px;color:#777;margin-top:28px;">Οι αγορές έρχονται από το Stripe. Μια αγορά μετράει στο τελευταίο link που πάτησε ο πελάτης πριν αγοράσει. <a href="https://withinsuccess.gr/dashboard/visits" style="color:#8A6D2F;">Δες τα αναλυτικά</a></p>
 </div>`
 
-  return { subject: `${LAUNCH.name}: ${now.sales} ${now.sales === 1 ? 'αγορά' : 'αγορές'} (${short(from)}-${short(to)})`, html, now, prev, ads, metaError, usedAi: !!ai }
+  return { subject: `${LAUNCH.name}: ${now.sales} ${now.sales === 1 ? 'αγορά' : 'αγορές'} (${short(from)}-${short(to)})`, html, now, prev, ads, metaError, usedAi: !!ai, aiError: aiResult.error || '' }
 }
 
 export async function sendLaunchReport() {
