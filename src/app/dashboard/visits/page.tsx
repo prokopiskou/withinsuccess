@@ -120,12 +120,12 @@ export default function VisitsPage() {
               <Stat label="Συνήθης χρόνος στη σελίδα" value={f.people ? dur(f.medianSeconds) : '—'} />
             </div>
 
-            <Box title="Από την είσοδο στην αγορά" note={data.trackingSince ? `Η μέτρηση ξεκίνησε ${when(data.trackingSince)}. Παλιότερες αγορές φαίνονται πιο κάτω, αλλά δεν μπαίνουν εδώ.` : 'Η μέτρηση δεν έχει ξεκινήσει ακόμα.'}>
+            <Box title="Από την είσοδο στην αγορά" note={data.trackingSince ? `Το ποσοστό δείχνει πόσοι πέρασαν από το προηγούμενο βήμα. Η μέτρηση ξεκίνησε ${when(data.trackingSince)}. Παλιότερες αγορές φαίνονται πιο κάτω, αλλά δεν μπαίνουν εδώ.` : 'Η μέτρηση δεν έχει ξεκινήσει ακόμα.'}>
               {steps.map(([label, n], i) => (
                 <div key={label} className="mb-3">
                   <div className="flex justify-between text-sm mb-1">
                     <span>{label}</span>
-                    <span><b>{n}</b> <span className="text-gray-400">{i ? pct(n, f.people) : ''}</span></span>
+                    <span><b>{n}</b> <span className="text-gray-500">{i ? pct(n, steps[i - 1][1]) : ''}</span></span>
                   </div>
                   <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                     <div className="h-full rounded-full" style={{ width: f.people ? `${Math.min(100, (n / f.people) * 100)}%` : 0, backgroundColor: '#C9A96E' }} />

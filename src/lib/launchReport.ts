@@ -166,11 +166,14 @@ export async function buildLaunchReport(today = athensDay()) {
 
   const cost = (x: Period) => (x.spend === null ? '—' : x.salesAds ? eur(x.spend / x.salesAds) : x.spend ? 'καμία αγορά' : '—')
   const num = (n: number | null) => (n === null ? '—' : String(n))
+  // Κάθε βήμα με το ποσοστό του προηγούμενου βήματος
+  const step = (n: number | null, prevStep: number | null) =>
+    n === null ? '—' : prevStep ? `${n} (${(Math.round((n / prevStep) * 1000) / 10).toLocaleString('el-GR')}%)` : String(n)
   const rows: [string, string, string][] = [
     ['Μπήκαν στη σελίδα', num(now.people), num(prev.people)],
-    ['Είδαν την τιμή', num(now.price), num(prev.price)],
-    ['Πάτησαν αγορά', num(now.buy), num(prev.buy)],
-    ['Αγόρασαν', String(now.sales), String(prev.sales)],
+    ['Είδαν την τιμή', step(now.price, now.people), step(prev.price, prev.people)],
+    ['Πάτησαν αγορά', step(now.buy, now.price), step(prev.buy, prev.price)],
+    ['Αγόρασαν', step(now.sales, now.buy), step(prev.sales, prev.buy)],
     ['Έσοδα', eur(now.revenue), eur(prev.revenue)],
     ['Έξοδα διαφημίσεων', now.spend === null ? '—' : eur(now.spend), prev.spend === null ? '—' : eur(prev.spend)],
     ['Αγορές από διαφημίσεις', String(now.salesAds), String(prev.salesAds)],
@@ -189,6 +192,7 @@ export async function buildLaunchReport(today = athensDay()) {
 ${metaError ? `<p style="background:#FFF7E6;padding:10px 12px;font-size:14px;">Λείπουν τα έξοδα των διαφημίσεων: ${esc(metaError)}.</p>` : ''}
 ${h2('Τι να κάνεις')}<ol style="padding-left:20px;font-size:15px;">${advice.map((a) => `<li style="margin-bottom:8px;">${esc(a)}</li>`).join('')}</ol>
 ${h2('Τα νούμερα')}<table style="width:100%;border-collapse:collapse;"><tr><td style="${td}"></td><td style="${td}"><b>${short(from)}-${short(to)}</b></td><td style="${td}color:#777;">${short(pFrom)}-${short(pTo)}</td></tr>${rows.map(([a, b, c]) => `<tr><td style="${td}">${a}</td><td style="${td}"><b>${b}</b></td><td style="${td}color:#777;">${c}</td></tr>`).join('')}</table>
+<p style="font-size:12px;color:#777;">Το ποσοστό δίπλα στον αριθμό είναι πόσοι πέρασαν από το προηγούμενο βήμα.</p>
 ${ads.length ? h2('Ανά διαφήμιση') + `<table style="width:100%;border-collapse:collapse;"><tr style="color:#777;"><td style="${td}">Διαφήμιση</td><td style="${td}">Έξοδα</td><td style="${td}">Αγορές</td></tr>${ads.map((a) => `<tr><td style="${td}">${esc(a.name)}</td><td style="${td}">${eur(a.spend)}</td><td style="${td}">${a.sales}</td></tr>`).join('')}</table>` : ''}
 ${left.length ? h2('Πού σταματάνε στη σελίδα') + `<ul style="padding-left:20px;font-size:14px;">${left.map((l) => `<li>${esc(l.section)}: ${l.people}</li>`).join('')}</ul>` : ''}
 <p style="font-size:12px;color:#777;margin-top:28px;">Οι αγορές έρχονται από το Stripe. Μια αγορά μετράει στο τελευταίο link που πάτησε ο πελάτης πριν αγοράσει. <a href="https://withinsuccess.gr/dashboard/visits" style="color:#8A6D2F;">Δες τα αναλυτικά</a></p>
