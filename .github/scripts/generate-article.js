@@ -411,6 +411,15 @@ async function main() {
   updatedFile = sanitizeText(updatedFile);
 
   fs.writeFileSync('src/app/insights/articles.ts', updatedFile);
+  // Για το email ειδοποίησης (εκτός repo, ώστε να μη μπει στο PR)
+  if (process.env.RUNNER_TEMP) {
+    const { title, excerpt, content } = newArticle;
+    fs.writeFileSync(
+      `${process.env.RUNNER_TEMP}/new-article.json`,
+      JSON.stringify({ title: sanitizeText(title), excerpt: sanitizeText(excerpt || ''), content: sanitizeText(content) })
+    );
+  }
+
   console.log('articles.ts updated successfully!');
   console.log(`Added: "${newArticle.title}"`);
 }
