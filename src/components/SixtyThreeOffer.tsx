@@ -59,7 +59,7 @@ export function SixtyThreeCTA({ source = '63days' }: { source?: string }) {
   const next = sixtyThreeNextTier(now)
 
   return (
-    <div className="text-center bg-white rounded-3xl px-8 py-8 shadow-sm border border-gray-100 max-w-2xl mx-auto">
+    <div data-journey="price" className="text-center bg-white rounded-3xl px-8 py-8 shadow-sm border border-gray-100 max-w-2xl mx-auto">
       <p className="text-xs tracking-widest uppercase mb-3" style={{ color: GOLD }}>
         Τιμή έως {tier.endsLabel}
       </p>

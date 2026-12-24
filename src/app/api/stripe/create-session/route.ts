@@ -181,7 +181,9 @@ function isWebProduct(p: unknown): p is '63days' | '30days' {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
-    const { subscriber_id, fbp, fbc, ttp, ttclid, utm: utmBody, product: productRaw, event_id, mc_id } = body
+    const { subscriber_id, fbp, fbc, ttp, ttclid, utm: utmBody, product: productRaw, event_id, mc_id, ws_pid } = body
+    // Id διαδρομής: υπάρχει μόνο αν ο επισκέπτης αποδέχτηκε cookies στατιστικών
+    const wsPid = typeof ws_pid === 'string' && /^[0-9a-f]{32}$/.test(ws_pid) ? ws_pid : ''
     // ManyChat contact id από link DM (μόνο αριθμοί) → tag «αγόρασε» στο webhook
     const mcId = typeof mc_id === 'string' && /^\d{3,20}$/.test(mc_id) ? mc_id : ''
     const utm = normalizeUTM(utmBody)
@@ -326,7 +328,7 @@ export async function POST(req: NextRequest) {
           ttclid: clipMeta(ttclid || ''),
         },
         payment_intent_data: {
-          metadata: webPaymentIntentMetadata(product, utm),
+          metadata: { ...webPaymentIntentMetadata(product, utm), ...(wsPid ? { ws_pid: wsPid } : {}) },
         },
         success_url: `${site}${successPath}?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${site}${cancelPath}`,

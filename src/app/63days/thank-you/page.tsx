@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { trackPurchase } from '@/lib/analytics'
+import Journey from '@/components/Journey'
 import { sixtyThreePrice } from '@/lib/sixtyThree'
 
 const GOLD = '#C9A96E'
@@ -21,6 +22,7 @@ export default function ThankYouPage() {
 
   return (
     <main className="min-h-screen bg-white text-black font-sans flex items-center justify-center px-6 py-20">
+      <Journey paid />
       <div className="max-w-xl mx-auto text-center">
         
         {/* Gold accent line */}

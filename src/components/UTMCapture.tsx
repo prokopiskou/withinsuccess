@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import { captureUTMs } from '@/lib/utmCapture'
-import PageVisit from './PageVisit'
+import Journey from './Journey'
 
 /**
  * Mount on landing pages to capture UTMs.
@@ -13,6 +13,6 @@ export default function UTMCapture() {
     captureUTMs()
   }, [])
 
-  // Μετρητής επισκέψεων: μετράει μόνο /30days* και /63days* (φίλτρο στον server)
-  return <PageVisit />
+  // Διαδρομή επισκέπτη: μετράει μόνο /30days* και /63days*
+  return <Journey />
 }

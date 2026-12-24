@@ -1,4 +1,5 @@
 import { getStoredUTMs, getStoredTtclid, getStoredMcId } from './utmCapture'
+import { journeyPid, markJourney } from './journey'
 
 export type CheckoutProduct = '63days' | '30days' | 'seminar_live' | 'seminar_online'
 
@@ -38,6 +39,7 @@ export async function startCheckout(
 ): Promise<void> {
   if (typeof window === 'undefined') return
 
+  markJourney('buy')
   const utm = getStoredUTMs()
 
   try {
@@ -52,6 +54,7 @@ export async function startCheckout(
         ttp: readCookie('_ttp'),
         ttclid: getStoredTtclid(),
         mc_id: getStoredMcId(),
+        ws_pid: journeyPid(),
         event_id: eventId,
       }),
     })
