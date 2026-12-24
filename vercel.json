@@ -1,5 +1,7 @@
 {
-  "regions": ["dub1"],
+  "regions": [
+    "dub1"
+  ],
   "crons": [
     {
       "path": "/api/manychat/cron",
@@ -8,6 +10,10 @@
     {
       "path": "/api/ig/cron",
       "schedule": "0 5 * * 1"
+    },
+    {
+      "path": "/api/launch-report",
+      "schedule": "0 8 */2 * *"
     }
   ]
 }
