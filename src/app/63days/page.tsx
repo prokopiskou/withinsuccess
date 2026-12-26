@@ -106,7 +106,7 @@ function PageContent() {
       <section className="pt-16 pb-12 px-6 max-w-3xl mx-auto text-center">
         <p className="text-xs font-medium tracking-[0.3em] uppercase mb-8" style={{ color: GOLD }}>63 Μέρες της Ζωής σου</p>
         <h1 className="text-3xl md:text-5xl font-semibold leading-tight tracking-tight mb-10" style={{ fontFamily: 'Georgia, serif' }}>
-          Δεν σου λείπει η θέληση.<br />
+          Δεν σου λείπει{' '}<br className="md:hidden" />η θέληση.<br />
           <span className="text-gray-500">Σου λείπει ένα σύστημα να σε κρατάει σε πορεία.</span>
         </h1>
         <SixtyThreeHeroButton />
