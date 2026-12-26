@@ -286,6 +286,31 @@ function PageContent() {
         </div>
       </section>
 
+      {/* ΤΙ ΔΟΥΛΕΥΕΙΣ ΚΑΘΕ ΕΒΔΟΜΑΔΑ */}
+      <section className="pb-20 px-6 bg-white">
+        <div className="max-w-xl mx-auto">
+          <SectionLabel><span className="block text-center">Τι δουλεύεις{' '}<br className="md:hidden" />κάθε εβδομάδα</span></SectionLabel>
+          <ol className="divide-y divide-gray-100 border-y border-gray-100">
+            {[
+              'Η συμφωνία με τον εαυτό σου',
+              'Ηρεμία στο σώμα, καθαρότητα στο μυαλό',
+              'Διάλογος με τον εαυτό',
+              'Μικρές πράξεις θάρρους',
+              'Η μηχανή της αυτοεμπιστοσύνης',
+              'Η ενέργεια είναι το νόμισμά σου',
+              'Σχέσεις και όρια',
+              'Αντίο αναβλητικότητα',
+              'Το όραμά σου στον χάρτη',
+            ].map((title, i) => (
+              <li key={title} className="flex items-center gap-4 py-4">
+                <span className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold flex-shrink-0 text-[#0D0D0D]" style={{ backgroundColor: GOLD }}>{i + 1}</span>
+                <span className="font-semibold text-gray-800 text-balance">{title}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
       {/* ΓΙΑΤΙ ΔΟΥΛΕΥΕΙ */}
       <section className="py-20 px-6 bg-gray-50">
         <div className="max-w-2xl mx-auto">
