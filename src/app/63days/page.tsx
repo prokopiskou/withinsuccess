@@ -505,11 +505,11 @@ function PageContent() {
               <img key={src} src={src} alt="Ο Προκόπης Κούκης σε σεμινάριο" loading="lazy" className="w-full aspect-[4/5] object-cover rounded-xl" />
             ))}
           </div>
-          <div className="text-gray-300 leading-relaxed space-y-1 mb-12 max-w-xl mx-auto">
-            <p>7 χρόνια δουλεύει με ανθρώπους που θέλουν να αλλάξουν από μέσα.</p>
-            <p>Σε ατομικές συνεδρίες. Σε σεμινάρια δια ζώσης. Σε εταιρείες.</p>
-            <p>Πάνω από 5.000 άνθρωποι έχουν περάσει από τα προγράμματά του.</p>
-            <p className="pt-4 text-white">Το 63 Μέρες Ζωής είναι η μέθοδος που μέχρι τώρα έδινε μόνο στο 1-1.</p>
+          <div className="text-gray-300 leading-relaxed space-y-4 mb-12 max-w-xl mx-auto">
+            <p>7 χρόνια δουλεύει με ανθρώπους<br />που θέλουν να αλλάξουν από μέσα.</p>
+            <p>Σε ατομικές συνεδρίες.<br />Σε σεμινάρια δια ζώσης. Σε εταιρείες.</p>
+            <p>Πάνω από 5.000 άνθρωποι<br />έχουν περάσει από τα προγράμματά του.</p>
+            <p className="text-white">Το 63 Μέρες Ζωής είναι η μέθοδος<br />που μέχρι τώρα έδινε μόνο στο 1-1.</p>
           </div>
           <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto">
             {[['5.000+', 'στα προγράμματα'], ['900+', 'προσωπικά'], ['192k', 'κοινότητα Instagram']].map(([n, l]) => (
