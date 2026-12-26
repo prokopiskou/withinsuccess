@@ -89,17 +89,17 @@ export function SixtyThreeCTA({ source = '63days' }: { source?: string }) {
   )
 }
 
-/** Κουμπί στην πρώτη οθόνη: πάει στην κάρτα αγοράς (#apofasi), όπου φαίνεται η τιμή. Κρύβεται όταν κλείσουν οι εγγραφές. */
+/** Κουμπί στην πρώτη οθόνη: πάει στην εξήγηση του προγράμματος (#pos-leitourgei). Κρύβεται όταν κλείσουν οι εγγραφές. */
 export function SixtyThreeHeroButton() {
   const now = useNow()
   if (isSixtyThreeClosed(now)) return null
   return (
     <div className="mb-10">
       <a
-        href="#apofasi"
+        href="#pos-leitourgei"
         className="inline-block w-full sm:w-auto px-10 py-4 rounded-full bg-black text-white text-sm font-medium tracking-wide hover:opacity-90 transition-opacity"
       >
-        Κατοχύρωσε τη θέση σου
+        Δες πώς λειτουργεί
       </a>
       <p className="text-xs text-gray-500 mt-3">Έναρξη {SIXTY_THREE_START_SHORT}</p>
     </div>
