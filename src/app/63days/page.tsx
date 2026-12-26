@@ -110,11 +110,23 @@ function PageContent() {
           <span className="text-gray-500">Σου λείπει ένα σύστημα να σε κρατάει σε πορεία.</span>
         </h1>
         <SixtyThreeHeroButton />
-        <div className="text-lg text-gray-600 leading-relaxed space-y-3 mb-10 max-w-xl mx-auto">
-          <p>Οι περισσότεροι ξεκινάνε δυνατά.</p>
-          <p>Και σταματάνε αθόρυβα.</p>
-          <p>Όχι γιατί δεν μπορούν.</p>
-          <p>Αλλά γιατί δεν ξέρουν τι να κάνουν κάθε μέρα.</p>
+        <div className="text-left space-y-3 mb-10 max-w-sm mx-auto">
+          {[
+            ['Εβδομαδιαία καθοδήγηση', 'Ηχητικό και Playbook, κάθε Κυριακή'],
+            ['Μία πράξη τη μέρα', '1 με 2 λεπτά'],
+            ['Καθημερινά μηνύματα', 'Σε ιδιωτικό κανάλι στο Viber'],
+            ['Τελετή αποφοίτησης', 'Online, στο τέλος των 63 ημερών']
+          ].map(([title, detail]) => (
+            <div key={title} className="flex items-start gap-3">
+              <svg className="w-4 h-4 flex-shrink-0 mt-1" viewBox="0 0 20 20" fill="none">
+                <path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" fill="#C9A96E"/>
+              </svg>
+              <div>
+                <p className="font-semibold">{title}</p>
+                <p className="text-gray-600 text-sm leading-relaxed">{detail}</p>
+              </div>
+            </div>
+          ))}
         </div>
 
         <div className="bg-gray-50 rounded-2xl p-8 mb-10 text-center max-w-xl mx-auto">
