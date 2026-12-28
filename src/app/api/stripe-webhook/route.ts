@@ -369,6 +369,52 @@ async function createOxygenInvoice(customerName: string, customerEmail: string, 
 const AUTO_RECEIPTS_FOR_SUBSCRIPTIONS = false
 
 // ============================================================
+// ΠΑΥΣΗ ΑΥΤΟΜΑΤΩΝ ΑΠΟΔΕΙΞΕΩΝ ΜΟΝΟ ΓΙΑ ΤΟ 63 (εντολή Προκόπη, 28/12/2026)
+// true  → οι αγορές του 63 ΔΕΝ κόβουν απόδειξη αυτόματα. Γράφονται στο Stripe
+//         (metadata receipt_status=deferred) και φαίνονται στο /api/dashboard/receipts-pending.
+// false → κόβονται αυτόματα όπως πριν. Τα υπόλοιπα προϊόντα δεν επηρεάζονται.
+// ============================================================
+const RECEIPTS_PAUSED_63DAYS = true
+
+type DeferTarget = { kind: 'payment_intent' | 'invoice'; id: string }
+
+/** Καταγράφει μια αγορά χωρίς απόδειξη πάνω στο ίδιο το αντικείμενο του Stripe. Ποτέ δεν ρίχνει το webhook. */
+async function deferReceipt(target: DeferTarget | null, p: {
+  customerName: string
+  customerEmail: string
+  amountCents: number
+  product: string
+  quantity: number
+  paypal: boolean
+  externalRef: string
+}): Promise<boolean> {
+  const metadata: Record<string, string> = {
+    receipt_status: 'deferred',
+    receipt_deferred_at: new Date().toISOString(),
+    receipt_name: (p.customerName || '').slice(0, 450),
+    receipt_email: (p.customerEmail || '').slice(0, 450),
+    receipt_product: (p.product || '').slice(0, 450),
+    receipt_qty: String(p.quantity || 1),
+    receipt_amount_cents: String(p.amountCents || 0),
+    receipt_paypal: p.paypal ? '1' : '0',
+    receipt_ref: p.externalRef.slice(0, 450),
+  }
+  if (!target) {
+    console.error(`[Receipts] ΠΑΥΣΗ: αγορά χωρίς PaymentIntent/Invoice, ΔΕΝ καταγράφηκε στο Stripe: ${JSON.stringify(metadata)}`)
+    return false
+  }
+  try {
+    if (target.kind === 'payment_intent') await stripe.paymentIntents.update(target.id, { metadata })
+    else await stripe.invoices.update(target.id, { metadata })
+    console.log(`[Receipts] ΠΑΥΣΗ: καταγράφηκε για μεταγενέστερη έκδοση · ${target.kind} ${target.id} · €${(p.amountCents || 0) / 100} · ${p.product}`)
+    return true
+  } catch (err) {
+    console.error(`[Receipts] ΠΑΥΣΗ: αποτυχία καταγραφής ${target.kind} ${target.id}: ${JSON.stringify(metadata)}`, err)
+    return false
+  }
+}
+
+// ============================================================
 // ΑΠΟΔΕΙΞΗ ΑΓΟΡΑΣ — Oxygen ή απευθείας myDATA (διακόπτης RECEIPTS_PROVIDER, βλ. src/lib/receipts.ts)
 // ============================================================
 async function issuePurchaseReceipt(p: {
@@ -568,8 +614,8 @@ export async function POST(req: NextRequest) {
     // 4. Create Oxygen invoice (use raw full name for legal/tax purposes)
     const customerEmail = session.customer_email || session.customer_details?.email || ''
     let paidWithPaypal = false
+    const piId = typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id
     try {
-      const piId = typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id
       if (piId) {
         const pi = await stripe.paymentIntents.retrieve(piId, { expand: ['latest_charge'] })
         const charge = pi.latest_charge as Stripe.Charge | null
@@ -580,6 +626,16 @@ export async function POST(req: NextRequest) {
     }
     if (session.mode === 'subscription' && !AUTO_RECEIPTS_FOR_SUBSCRIPTIONS) {
       console.log(`[Receipts] Συνδρομή (συνεδρίες) — χωρίς αυτόματη απόδειξη: ${session.id}`)
+    } else if (RECEIPTS_PAUSED_63DAYS && product === CONFIG_63DAYS) {
+      await deferReceipt(piId ? { kind: 'payment_intent', id: piId } : null, {
+        customerName: rawFullName.trim(),
+        customerEmail,
+        amountCents: session.amount_total || 0,
+        product: session.metadata?.product_name || product.name,
+        quantity: 1,
+        paypal: paidWithPaypal,
+        externalRef: `stripe_cs_${session.id}`,
+      })
     } else await issuePurchaseReceipt({
       customerName: rawFullName.trim(),
       customerEmail,
