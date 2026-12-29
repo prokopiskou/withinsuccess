@@ -28,6 +28,14 @@ export async function POST(req: NextRequest) {
     : `https://github.com/${REPO}/pulls`
   const button = `<p style="margin:24px 0"><a href="${pr}" style="background:#111;color:#fff;padding:12px 22px;border-radius:8px;text-decoration:none">Έγκριση ή διόρθωση</a></p>`
 
+  // Τι διόρθωσε ο δεύτερος έλεγχος (.github/scripts/proofread.js)
+  const edits: { find?: unknown; replace?: unknown }[] = Array.isArray(a.edits) ? a.edits.slice(0, 40) : []
+  const review = a.proofreadOk === false
+    ? '<p style="background:#FFF4E0;padding:12px 16px;border-radius:8px"><strong>Προσοχή:</strong> ο αυτόματος έλεγχος του κειμένου δεν ολοκληρώθηκε. Διάβασέ το προσεκτικά.</p>'
+    : edits.length
+      ? `<p style="color:#666">Διορθώθηκαν ${edits.length} σημεία πριν σου έρθει:</p><ul style="color:#666;font-size:14px">${edits.map(e => `<li>${esc(e.find)} → <strong>${esc(e.replace)}</strong></li>`).join('')}</ul>`
+      : ''
+
   const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
     from: 'WithinSuccess Άρθρα <hello@withinsuccess.gr>',
     to: TO,
@@ -38,6 +46,7 @@ ${button}<hr style="border:0;border-top:1px solid #ddd">
 <h1 style="font-size:26px;line-height:1.3">${esc(a.title)}</h1>
 <p style="color:#666">${esc(a.excerpt)}</p>
 ${String(a.content)}
+<hr style="border:0;border-top:1px solid #ddd">${review}
 <hr style="border:0;border-top:1px solid #ddd">${button}</div>`,
   })
   if (error) {

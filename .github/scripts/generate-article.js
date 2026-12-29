@@ -1,4 +1,5 @@
 const fs = require('fs');
+const { proofread } = require('./proofread');
 
 const KEYWORDS = [
   // ---- SEO PRIORITY (από το weekly Page-2 SEO audit, Οκτ 2026) ----
@@ -307,7 +308,7 @@ HTML content εδώ...
     metaDescription: get('META'),
     category: get('CATEGORY'),
     date: dateStr,
-    readTime: 3.5,
+    readTime: 6, // προσωρινό: υπολογίζεται από τις λέξεις στο proofread
     keywords: get('KEYWORDS').split(',').map(k => k.trim()),
     content: get('CONTENT')
   };
@@ -351,13 +352,6 @@ async function main() {
   // SANITIZE - Remove invisible Unicode chars
   newArticle = sanitizeArticle(newArticle);
 
-  // AUTO INTERNAL LINKS - link this article to related existing ones by keyword.
-  // Runs after sanitize so anchors (ascii slug, straight quotes) survive the final pass.
-  const linkTargets = extractSlugKeyword(currentFile);
-  const linkResult = addInternalLinks(newArticle.content, newArticle.slug, linkTargets, 4);
-  newArticle.content = linkResult.content;
-  console.log('Internal links added:', linkResult.added);
-
   console.log('Article generated:', newArticle.title);
   console.log('Slug:', newArticle.slug);
 
@@ -368,6 +362,18 @@ async function main() {
     console.log('Skipping. Will retry next Monday.');
     process.exit(0);
   }
+
+  // ΔΕΥΤΕΡΟΣ ΕΛΕΓΧΟΣ: ορθογραφία, γραμματική, αντιφάσεις, εισαγωγικά «», χρόνος ανάγνωσης.
+  console.log('Proofreading...');
+  const checked = await proofread(newArticle);
+  newArticle = checked.article;
+
+  // AUTO INTERNAL LINKS - link this article to related existing ones by keyword.
+  // Runs after sanitize so anchors (ascii slug, straight quotes) survive the final pass.
+  const linkTargets = extractSlugKeyword(currentFile);
+  const linkResult = addInternalLinks(newArticle.content, newArticle.slug, linkTargets, 4);
+  newArticle.content = linkResult.content;
+  console.log('Internal links added:', linkResult.added);
 
   console.log('No duplicates. Adding article...');
 
@@ -416,7 +422,11 @@ async function main() {
     const { title, excerpt, content } = newArticle;
     fs.writeFileSync(
       `${process.env.RUNNER_TEMP}/new-article.json`,
-      JSON.stringify({ title: sanitizeText(title), excerpt: sanitizeText(excerpt || ''), content: sanitizeText(content) })
+      JSON.stringify({
+        title: sanitizeText(title), excerpt: sanitizeText(excerpt || ''), content: sanitizeText(content),
+        proofreadOk: checked.ok,
+        edits: checked.applied.slice(0, 40).map(e => ({ find: e.find, replace: e.replace })),
+      })
     );
   }
 
