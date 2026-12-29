@@ -86,7 +86,7 @@ type Advice = { summary: string; advice: string[]; error?: undefined } | { error
 /** Δοκιμάζει τα μοντέλα με τη σειρά. Αν αποτύχουν όλα, η αναφορά φεύγει με τους απλούς κανόνες. */
 async function aiAdvice(facts: unknown): Promise<Advice> {
   if (!process.env.ANTHROPIC_API_KEY) return { error: 'λείπει το ANTHROPIC_API_KEY' }
-  const models = [process.env.LAUNCH_REPORT_MODEL, 'claude-sonnet-5-5', 'claude-sonnet-4-5'].filter((m): m is string => !!m)
+  const models = [process.env.LAUNCH_REPORT_MODEL, 'claude-sonnet-5-5', 'claude-sonnet-5-6'].filter((m): m is string => !!m)
   let error = ''
   for (const model of models) {
     const r = await askModel(model, facts)

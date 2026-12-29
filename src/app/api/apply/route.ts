@@ -33,7 +33,7 @@ export async function POST(req: Request) {
           "anthropic-version": "2023-06-01",
         },
         body: JSON.stringify({
-          model: "claude-sonnet-4-5",
+          model: "claude-sonnet-5-6",
           max_tokens: 100,
           messages: [{
             role: "user",
